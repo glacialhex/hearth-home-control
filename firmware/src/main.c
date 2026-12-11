@@ -190,10 +190,20 @@ static char *strip_module_noise(char *cmd)
     return cmd;
 }
 
+/* Text that a module or another device prints by itself, never a command. Answering it
+ * with ERR could start an endless exchange: with no phone connected, some BLE modules
+ * read our lines as AT commands and reply "ERROR", which would earn another ERR. */
+static bool is_chatter(port_t from, const char *cmd)
+{
+    if (str_starts(cmd, "ERR")) return true;            /* never answer an error with an error */
+    if (from != PORT_BLE) return false;
+    return str_starts(cmd, "OK") || str_starts(cmd, "AT") || cmd[0] == '+';
+}
+
 static void handle_command(port_t from, char *raw)
 {
     char *cmd = strip_module_noise(str_trim_upper(raw));
-    if (*cmd == '\0') return;
+    if (*cmd == '\0' || is_chatter(from, cmd)) return;
 
     int32_t value;
     bool ok = true;

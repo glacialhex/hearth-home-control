@@ -24,7 +24,8 @@ void i2c_init(void)
     GPIO_AFSEL(GPIO_PORTB_BASE) |= PB_SCL | PB_SDA;
     GPIO_ODR(GPIO_PORTB_BASE)   |= PB_SDA;               /* SDA open-drain; SCL is driven by the I2C block */
     GPIO_PCTL(GPIO_PORTB_BASE)   = (GPIO_PCTL(GPIO_PORTB_BASE) & ~0x0000FF00u) | 0x00003300u;
-    GPIO_DEN(GPIO_PORTB_BASE)   |= PB_SCL | PB_SDA;
+    GPIO_PUR(GPIO_PORTB_BASE)   |= PB_SCL | PB_SDA;      /* weak pull-ups: with no display fitted the  */
+    GPIO_DEN(GPIO_PORTB_BASE)   |= PB_SCL | PB_SDA;      /* lines idle high, so the probe gets a NACK */
 
     I2C0_MCR_R  = I2C_MCR_MFE;                           /* master mode */
     /* SCL = SYSCLK / (2 * (6 + 4) * (TPR + 1)) */
