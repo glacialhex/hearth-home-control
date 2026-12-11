@@ -6,6 +6,8 @@ struct TemperatureDetailView: View {
         case five = 5, fifteen = 15, thirty = 30
         var id: Int { rawValue }
         var label: String { "\(rawValue) min" }
+        /// Minutes between x-axis labels: at most six labels, so none are truncated.
+        var axisStride: Int { self == .five ? 1 : rawValue / 3 }
     }
 
     @Environment(HomeStore.self) private var store
@@ -79,6 +81,13 @@ struct TemperatureDetailView: View {
         }
         .chartYScale(domain: .automatic(includesZero: false))
         .chartYAxisLabel(unit.symbol)
+        .chartXAxis {
+            AxisMarks(values: .stride(by: .minute, count: window.axisStride)) { _ in
+                AxisGridLine()
+                AxisTick()
+                AxisValueLabel(format: .dateTime.hour(.defaultDigits(amPM: .omitted)).minute())
+            }
+        }
         .overlay {
             if samples.count < 2 {
                 ContentUnavailableView("No readings yet", systemImage: "chart.xyaxis.line",

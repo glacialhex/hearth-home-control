@@ -1,16 +1,39 @@
-# CSE322 Home Appliances Control
+# Hearth: Bluetooth home-appliance control
 
-Bluetooth-controlled home appliances on the TM4C123GH6PM LaunchPad (EK-TM4C123GXL):
-a 220 V lamp and a power plug switched from a phone app over an HC-05, a magnetic door
-switch, and an LM35 temperature sensor with an alarm limit.
+A CSE322 project on the TM4C123GH6PM LaunchPad (EK-TM4C123GXL). A phone switches a 220 V lamp
+and a power plug through relays, watches a magnetic door switch, and gets the room temperature
+from an LM35 every second, with an alarm above a limit set from the phone. **Hearth** is the
+iPhone app for it.
+
+<p align="center">
+  <img src="docs/images/app-home.png" width="250" alt="Home screen: temperature, lamp, plug, door and sensors">
+  &nbsp;
+  <img src="docs/images/app-temperature.png" width="250" alt="Temperature chart with the alarm limit">
+  &nbsp;
+  <img src="docs/images/app-door-log.png" width="250" alt="Door log grouped by day">
+</p>
 
 | Folder | What is in it |
 |---|---|
 | `firmware/` | Register-level C firmware (no TivaWare), GCC Makefile, linker script |
-| `tools/serial_console.py` | Talk to the board like the app does, plus a protocol self-test |
-| `docs/wiring.html` | Interactive wiring guide (low-voltage, 220 V, pin table, extras) |
+| `app/` | Hearth, the SwiftUI iPhone app (iOS 18+) |
+| `tools/serial_console.py` | Talks to the board the way the app does, plus a protocol self-test |
+| `docs/wiring.html` | Interactive wiring guide (low voltage, 220 V, pin table, extras) |
 | `cad/` | Parametric Blender script, STL files, `.blend`, preview render |
-| `app/` | *(not started)* the mobile app |
+
+## How it connects
+
+```
+ iPhone (Hearth) ──BLE──> HM-10   ──UART5 (PE4/PE5)─┐
+ Android / test app ───> HC-05   ──UART1 (PB0/PB1)─┼──> TM4C123 ──> relays, door, LM35, extras
+ Laptop ──────────USB──> debug port ─UART0 (PA0/PA1)─┘
+```
+
+iPhones can't use the HC-05: it speaks Bluetooth Classic serial, which iOS only allows for
+Apple-certified accessories. So the board also carries an HM-10 Bluetooth LE module for the
+iPhone. All three links use the same text protocol and can be connected at the same time.
+The HC-05 stays wired exactly as the spec says, so the course test setup still works.
+**Check with the TA that an iPhone app over BLE is acceptable for the demo.**
 
 ## Pin map (fixed by the course)
 
@@ -27,10 +50,32 @@ switch, and an LM35 temperature sensor with an alarm limit.
 Relays, HC-05 and LM35 run from the external 5 V supply; its GND joins the LaunchPad GND.
 The LaunchPad runs from its debug USB cable. See `docs/wiring.html` for the full drawing.
 
+## Extras
+
+None of these use a required pin, and the firmware skips any that aren't fitted.
+
+| Part | Module pin | LaunchPad | Header | Firmware |
+|---|---|---|---|---|
+| HM-10 BLE module | TXD / RXD (VCC 5 V) | PE4 (U5Rx) / PE5 (U5Tx) | J1 pin 5 / 6 | on: the iPhone link |
+| PIR HC-SR501 | OUT (VCC 5 V) | PA5 | J1 pin 8 | on: `MOTION:1/0` |
+| Active buzzer | I/O (VCC 5 V) | PA6 | J1 pin 9 | on: 2 Hz for the temperature alarm, 5 Hz for gas |
+| 0.96" I²C OLED (SSD1306 / SH1106) | SCL / SDA (VCC **3.3 V**) | PB2 / PB3 | J2 pin 2 / J4 pin 3 | on: status screen |
+| SG90 servo latch | signal (power from 5 V) | PB4 (M0PWM2) | J1 pin 7 | on: `LOCK:1/0` |
+| Light sensor (LDR module) | AO (VCC 3.3 V) | PE2 / AIN1 | J3 pin 8 | off until wired: `FEATURE_LIGHT` |
+| MQ-2 gas sensor | AO via 10k/20k divider | PE1 / AIN2 | J3 pin 7 | off until wired: `FEATURE_GAS` |
+| On-board RGB LED, SW1, SW2 | — | PF1-PF4, PF0 | on board | on: LED shows lamp/plug/alarm, buttons toggle relays |
+
+The light and gas inputs are off by default because an unconnected analog pin reads random
+values and could raise a false gas alarm. Wire the sensor, set the flag to `1` in
+`firmware/src/config.h`, and re-flash. Power the servo from the 5 V supply, not the LaunchPad:
+an SG90 can draw over 500 mA while it moves.
+
 ## Protocol
 
-ASCII lines ending in `\n`, 9600 baud on the HC-05. `\r` is ignored and commands are
-case-insensitive.
+ASCII lines ending in `\n`, 9600 baud on the HC-05 and the HM-10 (115200 on USB). `\r` is
+ignored and commands are case-insensitive.
+
+**Spec messages** (every link):
 
 | Direction | Message | Meaning |
 |---|---|---|
@@ -41,8 +86,23 @@ case-insensitive.
 | board → app | `TEMP:27.5` | every second (mean of 10 samples, each 64× hardware-averaged) |
 | board → app | `DOOR:OPEN` / `DOOR:CLOSED` | on every (debounced) door change |
 | board → app | `ALARM:1` / `ALARM:0` | temperature crosses above the limit / back to it or below |
-| board → app | `ACK:<command>` | echo of every accepted command |
-| board → app | `ERR:<command>` | command not understood |
+| board → app | `ACK:<command>` | an accepted command, sent to every link so all phones stay in sync |
+| board → app | `ERR:<command>` | command not understood, sent only to the link that sent it |
+
+**Extra messages** go to links with extras on: USB and the HM-10 from boot, and the HC-05
+after it sends `EXT:1`. A course test tool on the HC-05 therefore sees only the lines above.
+
+| Direction | Message | Meaning |
+|---|---|---|
+| app → board | `EXT:1` / `EXT:0` | turn extra messages on / off for this link |
+| app → board | `LOCK:1` / `LOCK:0` | servo latch; `LOCK:1` is refused (`ERR`) while the door is open |
+| board → app | `LAMP:x` / `PLUG:x` | SW1 / SW2 on the LaunchPad toggled a relay |
+| board → app | `MOTION:1` / `MOTION:0` | PIR sensor |
+| board → app | `LIGHT:0…100`, `GAS:0…100` | sent when the value changes by a few percent |
+| board → app | `GASALARM:1` / `GASALARM:0` | gas above 40 % / back below 30 % (after a 60 s warm-up) |
+| board → app | `LOCK:x`, `OLED:x`, `FW:1.1.0` | latch state, display found, firmware version |
+
+Lines starting with `#` are diagnostics, sent on USB only.
 
 **`STATUS?` reply format (our choice; the spec does not define it, so confirm it with the TA):**
 
@@ -53,18 +113,63 @@ PLUG:0
 DOOR:CLOSED
 TEMP:27.5
 ALARM:0
-LIMIT:30
-MOTION:0          <- only when FEATURE_PIR is on
+LIMIT:30        <- from here on, only on links with extras on
+MOTION:0
+LOCK:0
+OLED:1
+FW:1.1.0
 ```
 
-It reuses the normal message forms so the app needs one parser. The app should add a
-door-log entry only when `DOOR:` *changes*, so a status reply does not log a fake event.
+It reuses the normal message forms, so the app needs one parser. The app adds a door-log entry
+only when `DOOR:` *changes*, so a status reply never logs a fake event.
 
-Extra board → app lines: `LAMP:x` / `PLUG:x` after SW1/SW2 on the LaunchPad toggles a relay,
-and `MOTION:1` / `MOTION:0` from the PIR sensor. Lines starting with `#` are diagnostics,
-sent on USB only.
+## The iPhone app
 
-## Build and flash (macOS)
+Hearth needs the HM-10 on the board (see above), or nothing at all in demo mode.
+
+- **Lamp and plug** switches. A switch shows the change straight away and settles once the
+  board's `ACK` arrives. If no `ACK` comes within 3 s, the app says the command was lost.
+- **Temperature** updates every second, with a chart of the last 5, 15 or 30 minutes and the
+  low, average and high. The alarm limit is set from the app (`LIMIT:n`). When the alarm
+  starts, the app shows an alert, or a notification if it's in the background.
+- **Door** status, plus a **door log** saved on the phone with the phone's clock. The log is
+  grouped by day and shows how long the door was open. You can filter it, swipe to delete
+  entries, and export it as CSV.
+- **Extras** appear when the board has them: motion, light, gas alarm, door latch.
+- **Demo board** runs simulated firmware inside the app, so every feature works with no hardware.
+- **Console** shows the raw protocol lines and can send any command.
+- Reconnects to the last board on its own and stays connected in the background. °C or °F.
+
+```bash
+brew install xcodegen
+```
+
+```bash
+cd app && xcodegen generate && open Hearth.xcodeproj
+```
+
+Built with Xcode 27 (iOS 27 SDK); runs on iOS 18 and later. The Xcode project is generated
+from `app/project.yml`; after adding or removing files, run `xcodegen generate` again. Tests
+(protocol parsing, ACK tracking, door logging, alarm, demo board):
+
+```bash
+xcodebuild test -project app/Hearth.xcodeproj -scheme Hearth -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
+```
+
+`app/scripts/testflight.sh` archives, signs and uploads a build to App Store Connect. It
+numbers each build from the clock. To use your own Apple developer account, change
+`DEVELOPMENT_TEAM` and the bundle ID in `project.yml`, and `TEAM_ID` in the script.
+
+| Folder | Contents |
+|---|---|
+| `Protocol/` | Line framing, message parsing and commands (no UI, fully unit-tested) |
+| `Link/` | CoreBluetooth link (HM-10 `FFE0` and Nordic UART modules) and the demo board |
+| `Model/` | `HomeStore` (board state, pending commands, alarm, door logging) and the SwiftData door log |
+| `Views/` | SwiftUI screens |
+
+Privacy: the app collects nothing and makes no network connections ([PRIVACY.md](PRIVACY.md)).
+
+## Build and flash the firmware (macOS)
 
 ```bash
 brew install arm-none-eabi-gcc arm-none-eabi-binutils open-ocd
@@ -86,7 +191,7 @@ untick *In-Circuit Debug Interface* to hand the board to the Mac.
 
 Keil, IAR or CCS: add `firmware/src/*.c` except `startup_gcc.c`, use the IDE's own
 TM4C123GH6PM startup file, and name the handlers `SysTick_Handler`, `GPIOA_Handler`,
-`UART0_Handler` and `UART1_Handler` in its vector table.
+`UART0_Handler`, `UART1_Handler` and `UART5_Handler` in its vector table.
 
 ## Test over USB (no Bluetooth or app needed)
 
@@ -101,14 +206,20 @@ python3 tools/serial_console.py --test
 python3 tools/serial_console.py
 ```
 
-The first runs a 21-check protocol test; the second is an interactive console. Through a paired
+The first runs a 29-check protocol test; the second is an interactive console. Through a paired
 HC-05: `--port /dev/cu.HC-05 --baud 9600` (Windows: `--port COM5`, needs `pip install pyserial`).
 
-**Verified on the real board (Dec 10, no parts connected):** flashing, 1 s `TEMP` reports,
-every command and ACK, `STATUS?`, `ERR`, CRLF and lower-case input, alarm set/clear when the
-limit changes, and the limit surviving a reset (EEPROM). **Not yet verified:** the HC-05 link,
-relays, door switch and real temperatures. With PE3 unconnected the ADC floats, so `TEMP`
-wanders around 28-30 °C and the alarm toggles at the default 30 °C limit until the LM35 is wired.
+**What has been tested**
+
+- **Firmware 1.0 on the real board (Dec 10, no parts connected):** flashing, 1 s `TEMP`
+  reports, every command and ACK, `STATUS?`, `ERR`, CRLF and lower-case input, alarm set and
+  clear when the limit changes, and the limit surviving a reset (EEPROM). With PE3 unconnected
+  the ADC floats, so `TEMP` wanders around 28-30 °C until the LM35 is wired.
+- **Firmware 1.1** (BLE link, extras routing, OLED, servo, light and gas) builds without
+  warnings (8.4 KB flash, 3.3 KB RAM) but **has not been flashed yet.**
+- **App:** the unit tests pass, and every screen was checked against the demo board in the
+  simulator. Not yet tested with a real HM-10.
+- **Not yet tested:** the HC-05 link, relays, door switch and real temperatures.
 
 ## Settings (`firmware/src/config.h`)
 
@@ -118,19 +229,32 @@ wanders around 28-30 °C and the alarm toggles at the default 30 °C limit until
 | `DOOR_CLOSED_LEVEL` | `0` | the app shows OPEN with the door closed → `1` |
 | `TEMP_OFFSET_TENTHS` | `0` | the LM35 reads high/low against a thermometer |
 | `TEMP_LIMIT_DEFAULT` | `30` | limit used before the app sends one |
-| `FEATURE_*` | all on | turn extras off; each is safe with nothing connected |
+| `OLED_COLUMN_OFFSET` | `0` | the picture is shifted on a 1.3" SH1106 display → `2` |
+| `SERVO_LOCKED_US` / `SERVO_UNLOCKED_US` | `2000` / `1000` | the latch doesn't reach its end positions |
+| `FEATURE_*` | on, except `LIGHT` and `GAS` | turn extras on or off |
 
-## Firmware features beyond the spec (bonus)
+## Firmware features beyond the spec
 
+- Three serial links (USB, HC-05, HM-10) running side by side, with the extra messages kept
+  off the HC-05 unless it asks for them.
 - Interrupt-driven UARTs with ring buffers, so 9600 baud never blocks the main loop.
 - Door switch on a GPIO edge interrupt with 30 ms debounce, plus a 250 ms safety re-check.
+- OLED status screen: temperature in large digits, limit, lamp, plug, door, latch and sensors.
+  It sends one 128-byte page per loop pass, so the display never delays the protocol.
+- Servo door latch on hardware PWM. The pulses stop after the move, so the servo doesn't hum.
 - Temperature limit stored in the TM4C123's internal EEPROM.
 - Watchdog timer resets the board if the loop ever hangs (2 s).
-- On-board RGB LED: blue = lamp relay, green = plug relay, red = alarm.
-- On-board buttons: SW1 toggles the lamp, SW2 toggles the plug (and tells the app).
-- PIR motion sensor on PA5 (`MOTION:1/0`) and an active buzzer on PA6 (beeps while the alarm is on,
-  chirps on every door change).
 - Relays switch off before the pins become outputs, so nothing clicks at reset.
+
+## Parts for the extras
+
+| Part | Notes |
+|---|---|
+| HM-10 BLE 4.0 module (or AT-09, MLT-BT05, JDY-08, HC-08) | needed for the iPhone app; 9600 baud by default |
+| 0.96" 128×64 I²C OLED, SSD1306, 4-pin | power it from 3.3 V |
+| SG90 micro servo | 5 V from the external supply |
+| LDR light-sensor module (or an LDR and a 10 kΩ resistor) | |
+| MQ-2 gas sensor module, 10 kΩ and 20 kΩ resistors | divider keeps AO under 3.3 V |
 
 ## 3D-printed parts (`cad/`)
 
