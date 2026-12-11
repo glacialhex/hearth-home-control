@@ -1,5 +1,5 @@
 /*
- * uart.c - interrupt-driven UART0 (USB) and UART1 (HC-05), 8N1.
+ * uart.c - interrupt-driven UART0 (USB), UART1 (HC-05) and UART5 (HM-10 BLE), 8N1.
  *
  * Received bytes go from the RX FIFO into a ring buffer inside the ISR.
  * Sent bytes go into a TX ring buffer; the ISR moves them into the
@@ -42,10 +42,10 @@ static void uart_hw_init(uint32_t base, uint32_t baud)
 
 void uart_init_all(void)
 {
-    SYSCTL_RCGCUART_R |= 0x03u;                          /* UART0, UART1 */
-    SYSCTL_RCGCGPIO_R |= 0x03u;                          /* ports A, B */
-    while ((SYSCTL_PRUART_R & 0x03u) != 0x03u) { }
-    while ((SYSCTL_PRGPIO_R & 0x03u) != 0x03u) { }
+    SYSCTL_RCGCUART_R |= 0x23u;                          /* UART0, UART1, UART5 */
+    SYSCTL_RCGCGPIO_R |= 0x13u;                          /* ports A, B, E */
+    while ((SYSCTL_PRUART_R & 0x23u) != 0x23u) { }
+    while ((SYSCTL_PRGPIO_R & 0x13u) != 0x13u) { }
 
     /* PA0 = U0Rx, PA1 = U0Tx */
     GPIO_AMSEL(GPIO_PORTA_BASE) &= ~0x03u;
@@ -53,10 +53,12 @@ void uart_init_all(void)
     GPIO_PCTL(GPIO_PORTA_BASE)   = (GPIO_PCTL(GPIO_PORTA_BASE) & ~0xFFu) | 0x11u;
     GPIO_DEN(GPIO_PORTA_BASE)   |= 0x03u;
 
-    /* PB0 = U1Rx, PB1 = U1Tx (PB0/PB1 are 3.3 V only: the HC-05 TXD is 3.3 V logic) */
+    /* PB0 = U1Rx, PB1 = U1Tx (PB0/PB1 are 3.3 V only: the HC-05 TXD is 3.3 V logic).
+     * The pull-up holds RX idle when no module is fitted, so noise can't fake commands. */
     GPIO_AMSEL(GPIO_PORTB_BASE) &= ~0x03u;
     GPIO_AFSEL(GPIO_PORTB_BASE) |= 0x03u;
     GPIO_PCTL(GPIO_PORTB_BASE)   = (GPIO_PCTL(GPIO_PORTB_BASE) & ~0xFFu) | 0x11u;
+    GPIO_PUR(GPIO_PORTB_BASE)   |= 0x01u;
     GPIO_DEN(GPIO_PORTB_BASE)   |= 0x03u;
 
     s_port[PORT_USB].base = UART0_BASE;
@@ -65,6 +67,19 @@ void uart_init_all(void)
     uart_hw_init(UART1_BASE, BT_BAUD);
     nvic_enable(IRQ_UART0);
     nvic_enable(IRQ_UART1);
+
+#if FEATURE_BLE
+    /* PE4 = U5Rx, PE5 = U5Tx (PCTL 1). PE4/PE5 double as AIN9/AIN8, so analog is switched off. */
+    GPIO_AMSEL(GPIO_PORTE_BASE) &= ~0x30u;
+    GPIO_AFSEL(GPIO_PORTE_BASE) |= 0x30u;
+    GPIO_PCTL(GPIO_PORTE_BASE)   = (GPIO_PCTL(GPIO_PORTE_BASE) & ~0x00FF0000u) | 0x00110000u;
+    GPIO_PUR(GPIO_PORTE_BASE)   |= 0x10u;
+    GPIO_DEN(GPIO_PORTE_BASE)   |= 0x30u;
+
+    s_port[PORT_BLE].base = UART5_BASE;
+    uart_hw_init(UART5_BASE, BLE_BAUD);
+    nvic_enable(IRQ_UART5);
+#endif
 }
 
 /* Move bytes from the TX ring into the hardware FIFO. Interrupts must be off. */
@@ -104,10 +119,12 @@ static void uart_isr(uart_port_t *u)
 
 void UART0_Handler(void) { uart_isr(&s_port[PORT_USB]); }
 void UART1_Handler(void) { uart_isr(&s_port[PORT_BT]); }
+void UART5_Handler(void) { uart_isr(&s_port[PORT_BLE]); }
 
 int uart_getc(port_t p)
 {
     uart_port_t *u = &s_port[p];
+    if (u->base == 0) return -1;           /* port not enabled in config.h */
     if (u->rx_tail == u->rx_head) return -1;
     int c = u->rx[u->rx_tail];
     u->rx_tail = (u->rx_tail + 1u) & (RX_SIZE - 1u);
@@ -117,6 +134,7 @@ int uart_getc(port_t p)
 void uart_write(port_t p, const char *s)
 {
     uart_port_t *u = &s_port[p];
+    if (u->base == 0) return;
     while (*s) {
         uint32_t next = (u->tx_head + 1u) & (TX_SIZE - 1u);
         while (next == u->tx_tail) {       /* ring full: let the ISR drain it */

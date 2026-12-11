@@ -4,7 +4,7 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-#define FW_VERSION "1.0.0"
+#define FW_VERSION "1.1.0"
 
 /* System clock: 16 MHz crystal -> PLL -> 80 MHz. */
 #define SYSCLK_HZ 80000000u
@@ -12,6 +12,13 @@
 /* ---------------------------------------------------------------- Bluetooth / USB serial */
 #define BT_BAUD  9600u     /* HC-05 on UART1 (PB0 = U1Rx, PB1 = U1Tx), fixed by the spec */
 #define USB_BAUD 115200u   /* UART0 (PA0/PA1) = the LaunchPad's USB virtual COM port */
+
+/* HM-10 (or any BLE-UART module: AT-09, MLT-BT05, JDY-08, HC-08...) on UART5.
+ * iPhones can't use the HC-05 (Bluetooth Classic serial), so the iOS app talks to
+ * this second module. Both links run side by side and see the same messages.
+ *   HM-10 TXD -> PE4 (U5Rx), HM-10 RXD <- PE5 (U5Tx), VCC 5 V, GND.            */
+#define FEATURE_BLE 1
+#define BLE_BAUD    9600u   /* HM-10 factory default */
 
 /* ---------------------------------------------------------------- Relays (PA2 lamp, PA3 plug)
  * Most 5 V relay modules are "active LOW": IN pulled to GND switches the relay ON.
@@ -42,13 +49,39 @@
 #define TEMP_LIMIT_MAX       999    /* this range gets ERR:...                          */
 
 /* ---------------------------------------------------------------- Extras (bonus hardware)
- * Safe to leave enabled with nothing connected: PA5 has a pull-down, PA6 idles low.
+ * The lines the extras send (MOTION, LIGHT, GAS, GASALARM, LOCK, OLED, FW, and LAMP/PLUG
+ * after a button press) go to the USB and BLE links always, and to the HC-05 link only
+ * after it sends EXT:1, so a course test tool on the HC-05 sees only the spec messages.
  */
-#define FEATURE_PIR        1   /* HC-SR501 OUT -> PA5, sends MOTION:1 / MOTION:0 */
-#define FEATURE_BUZZER     1   /* active buzzer module IN -> PA6, beeps while ALARM:1 */
+#define FEATURE_PIR        1   /* HC-SR501 OUT -> PA5, sends MOTION:1 / MOTION:0 (pull-down: safe unwired) */
+#define FEATURE_BUZZER     1   /* active buzzer module IN -> PA6: 2 Hz while ALARM:1, fast for gas */
 #define BUZZER_DOOR_CHIME  1   /* short beep on every door change */
 #define FEATURE_ONBOARD_IO 1   /* RGB LED shows state; SW1 toggles lamp, SW2 toggles plug */
 #define FEATURE_EEPROM     1   /* remember the temperature limit across resets */
 #define FEATURE_WATCHDOG   1   /* reset the board if the main loop ever hangs */
+
+/* SSD1306 / SH1106 128x64 I2C OLED: SCL -> PB2, SDA -> PB3, VCC 3.3 V (not 5 V: the module's
+ * pull-ups would put 5 V on the bus). Found automatically at 0x3C or 0x3D; with no
+ * display fitted the firmware simply skips it.                                          */
+#define FEATURE_OLED       1
+#define OLED_COLUMN_OFFSET 0   /* 0 for 0.96" SSD1306; 2 for 1.3" SH1106 modules */
+#define I2C_SPEED_HZ       400000u
+
+/* SG90 micro servo as a door latch: signal -> PB4 (M0PWM2), V+ 5 V supply, GND common.
+ * LOCK:1 is refused (ERR) while the door is open. The board starts unlocked.            */
+#define FEATURE_SERVO      1
+#define SERVO_UNLOCKED_US  1000u   /* pulse width for the open position  (~0 deg)  */
+#define SERVO_LOCKED_US    2000u   /* pulse width for the locked position (~90 deg) */
+#define SERVO_HOLD_MS      700u    /* stop pulsing after the move so the servo doesn't buzz */
+
+/* Analog extras on ADC1. They are OFF by default because an unconnected analog pin
+ * floats and would report random values (and could raise a false gas alarm).
+ * Wire the sensor first, then set the flag to 1 and re-flash.                          */
+#define FEATURE_LIGHT      0   /* LDR + 10k divider -> PE2 (AIN1): LIGHT:0..100 */
+#define LIGHT_INVERT       0   /* 1 if your divider reads LOWER in brighter light */
+#define FEATURE_GAS        0   /* MQ-2 module AO -> 10k/20k divider -> PE1 (AIN2): GAS:0..100 */
+#define GAS_ALARM_ON_PCT   40  /* GASALARM:1 at or above this */
+#define GAS_ALARM_OFF_PCT  30  /* GASALARM:0 below this (hysteresis) */
+#define GAS_WARMUP_MS      60000u  /* the MQ-2 heater needs about a minute before readings mean anything */
 
 #endif

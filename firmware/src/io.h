@@ -22,7 +22,7 @@ bool pir_poll(bool *motion);             /* true when the motion state changed *
 bool pir_motion(void);
 
 void leds_show(bool lamp, bool plug, bool alarm);
-void buzzer_update(bool alarm);          /* call every loop */
+void buzzer_update(bool alarm, bool urgent);   /* call every loop; urgent = fast beep (gas) */
 void buzzer_chirp(uint32_t ms);
 
 #endif

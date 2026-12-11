@@ -245,14 +245,17 @@ void buzzer_chirp(uint32_t ms)
 #endif
 }
 
-void buzzer_update(bool alarm)
+void buzzer_update(bool alarm, bool urgent)
 {
 #if FEATURE_BUZZER
     uint32_t now = millis();
     if (s_chirping && (int32_t)(now - s_chirp_until) >= 0) s_chirping = false;
-    bool on = s_chirping || (alarm && ((now / 250u) & 1u));   /* 2 Hz beep while alarmed */
+    bool on = s_chirping
+           || (urgent && ((now / 100u) & 1u))                 /* 5 Hz for gas */
+           || (alarm && ((now / 250u) & 1u));                 /* 2 Hz for temperature */
     GPIO_BITS(GPIO_PORTA_BASE, PA_BUZZER) = on ? PA_BUZZER : 0;
 #else
     (void)alarm;
+    (void)urgent;
 #endif
 }

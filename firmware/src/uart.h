@@ -5,7 +5,8 @@
 
 typedef enum {
     PORT_USB = 0,   /* UART0, PA0/PA1, LaunchPad USB virtual COM port */
-    PORT_BT  = 1,   /* UART1, PB0/PB1, HC-05 */
+    PORT_BT  = 1,   /* UART1, PB0/PB1, HC-05 (Bluetooth Classic, spec) */
+    PORT_BLE = 2,   /* UART5, PE4/PE5, HM-10 (Bluetooth LE, for iPhones) */
     PORT_COUNT
 } port_t;
 

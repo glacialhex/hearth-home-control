@@ -1,0 +1,586 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		04391EF27F56FD1F4F126023 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83B042C8CCEAEEB3263404DA /* HomeView.swift */; };
+		0754926BBCB0E2352E9360AC /* DemoBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 867C8F68BE165F828E7B8ED5 /* DemoBoard.swift */; };
+		0EEBA87CCC8CA37883658B6A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7F399C21A0F67DFE20294F53 /* PrivacyInfo.xcprivacy */; };
+		1256FDDF235F33F99A29089D /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CBF3447FAA2D708712A5D74 /* RootView.swift */; };
+		195206C9D49A327C1FA626E8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 756F92F772160350B32DE42C /* SettingsView.swift */; };
+		1E0BA3C2C1C69EA60730B071 /* DoorEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DF731F8A3D39EFC5532E6B5 /* DoorEvent.swift */; };
+		1E1F1A0D9B87215DA10F9BA4 /* HearthApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF7DE9A0553A1B7C5718BA78 /* HearthApp.swift */; };
+		2825C9C2487A19AB7633895A /* HomeStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 082E83A13D8F273B675E2FB0 /* HomeStoreTests.swift */; };
+		31335F177BE54D578B7035D3 /* BluetoothLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01CF5ECE28103C519C778983 /* BluetoothLink.swift */; };
+		4A8884A33463C6DFFB66BAF7 /* LineFramer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D337456CCF00D6B1A88FA5 /* LineFramer.swift */; };
+		5849146C82FF295CF2043A8D /* ConnectSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A16FEEAE21948004907A0A0 /* ConnectSheet.swift */; };
+		82CADE82C39C46165C8361FE /* BoardLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = A40E03CF461BB842C16970DC /* BoardLink.swift */; };
+		8574065B4083FC91746961F8 /* DoorLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4B01ACCFE6A9445480E50C3 /* DoorLogView.swift */; };
+		8F1573720697030986F98BAF /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 113E0880FB32EA06D5496D6F /* Components.swift */; };
+		8FB55866E62AF31B11BBA5B1 /* Notifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 856DFBC94C09EE62B432A36D /* Notifier.swift */; };
+		A7393A2DE89D1F49084BC242 /* HomeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5C598A7ABF421ED02B0CD3E /* HomeStore.swift */; };
+		AE5550E18C30EA99C41841F9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 86F5E4F88FD8EE1408D5A6C4 /* Assets.xcassets */; };
+		C06D69E304EEB793DD136215 /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8C10454881F43CC50A47B0E /* Preferences.swift */; };
+		CE36B93E02EE0B1F19FDBC71 /* TemperatureDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69A8F436DFE1FFF50F15599A /* TemperatureDetailView.swift */; };
+		D2B9F56956B76BAF27339A43 /* LimitSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF958C18EBB880B7A2B1799A /* LimitSheet.swift */; };
+		D74DB32548C6D9A5FE884AB8 /* ProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D6E42D9C7A2409E43359EAC /* ProtocolTests.swift */; };
+		E59689FD04E4F352938FFC8D /* BoardMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6267490A48B12BC6C1EBAED /* BoardMessage.swift */; };
+		E7D135D338489F5B63BCB79B /* ConsoleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D64588FDDED16614738AAA18 /* ConsoleView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		E2210246BE19180541DD01B1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 74F50A572083448637AD5668 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = ABA944F29E0E685433BF1BB9;
+			remoteInfo = Hearth;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		01CF5ECE28103C519C778983 /* BluetoothLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BluetoothLink.swift; sourceTree = "<group>"; };
+		082E83A13D8F273B675E2FB0 /* HomeStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeStoreTests.swift; sourceTree = "<group>"; };
+		113E0880FB32EA06D5496D6F /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		1FA22AE6784F6DD9D8F34933 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		2A16FEEAE21948004907A0A0 /* ConnectSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectSheet.swift; sourceTree = "<group>"; };
+		3DF731F8A3D39EFC5532E6B5 /* DoorEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoorEvent.swift; sourceTree = "<group>"; };
+		4CBF3447FAA2D708712A5D74 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		4D6E42D9C7A2409E43359EAC /* ProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolTests.swift; sourceTree = "<group>"; };
+		69A8F436DFE1FFF50F15599A /* TemperatureDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemperatureDetailView.swift; sourceTree = "<group>"; };
+		756F92F772160350B32DE42C /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		7F399C21A0F67DFE20294F53 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		83B042C8CCEAEEB3263404DA /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		856DFBC94C09EE62B432A36D /* Notifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifier.swift; sourceTree = "<group>"; };
+		867C8F68BE165F828E7B8ED5 /* DemoBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoBoard.swift; sourceTree = "<group>"; };
+		86F5E4F88FD8EE1408D5A6C4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A40E03CF461BB842C16970DC /* BoardLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardLink.swift; sourceTree = "<group>"; };
+		A6267490A48B12BC6C1EBAED /* BoardMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardMessage.swift; sourceTree = "<group>"; };
+		A7D337456CCF00D6B1A88FA5 /* LineFramer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineFramer.swift; sourceTree = "<group>"; };
+		BBB415D370BC05F3121EA073 /* Hearth.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Hearth.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BF958C18EBB880B7A2B1799A /* LimitSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitSheet.swift; sourceTree = "<group>"; };
+		C5C598A7ABF421ED02B0CD3E /* HomeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeStore.swift; sourceTree = "<group>"; };
+		D4B01ACCFE6A9445480E50C3 /* DoorLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoorLogView.swift; sourceTree = "<group>"; };
+		D64588FDDED16614738AAA18 /* ConsoleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleView.swift; sourceTree = "<group>"; };
+		D8C10454881F43CC50A47B0E /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
+		E0CFC3FDE9AFA811C83CAAAA /* HearthTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HearthTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EF7DE9A0553A1B7C5718BA78 /* HearthApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HearthApp.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		2C706C1AE1689716C72D5A82 = {
+			isa = PBXGroup;
+			children = (
+				678A98C19D78DBB9B383EB83 /* Hearth */,
+				5938ECA3AFDF904D21320ADD /* HearthTests */,
+				98F50AE03A1AFB85C69BC3DE /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4DEECA8822217CE834E8200A /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				3DF731F8A3D39EFC5532E6B5 /* DoorEvent.swift */,
+				C5C598A7ABF421ED02B0CD3E /* HomeStore.swift */,
+				D8C10454881F43CC50A47B0E /* Preferences.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		5938ECA3AFDF904D21320ADD /* HearthTests */ = {
+			isa = PBXGroup;
+			children = (
+				082E83A13D8F273B675E2FB0 /* HomeStoreTests.swift */,
+				4D6E42D9C7A2409E43359EAC /* ProtocolTests.swift */,
+			);
+			path = HearthTests;
+			sourceTree = "<group>";
+		};
+		678A98C19D78DBB9B383EB83 /* Hearth */ = {
+			isa = PBXGroup;
+			children = (
+				7AB8DBAAE03DA8A658804872 /* App */,
+				88FDF1D08DD9C1AA2C2BFFF8 /* Link */,
+				4DEECA8822217CE834E8200A /* Model */,
+				D9E3111B340BDA29AEAC8CCE /* Protocol */,
+				6A63FD3F94FCF5763CC1E23F /* Resources */,
+				DDC076DA22527C53EB5BFDAD /* Support */,
+				7C1F4466C26FFF26C2B9ABE5 /* Views */,
+			);
+			path = Hearth;
+			sourceTree = "<group>";
+		};
+		6A63FD3F94FCF5763CC1E23F /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				86F5E4F88FD8EE1408D5A6C4 /* Assets.xcassets */,
+				1FA22AE6784F6DD9D8F34933 /* Info.plist */,
+				7F399C21A0F67DFE20294F53 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		7AB8DBAAE03DA8A658804872 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				EF7DE9A0553A1B7C5718BA78 /* HearthApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		7C1F4466C26FFF26C2B9ABE5 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				113E0880FB32EA06D5496D6F /* Components.swift */,
+				2A16FEEAE21948004907A0A0 /* ConnectSheet.swift */,
+				D64588FDDED16614738AAA18 /* ConsoleView.swift */,
+				D4B01ACCFE6A9445480E50C3 /* DoorLogView.swift */,
+				83B042C8CCEAEEB3263404DA /* HomeView.swift */,
+				BF958C18EBB880B7A2B1799A /* LimitSheet.swift */,
+				4CBF3447FAA2D708712A5D74 /* RootView.swift */,
+				756F92F772160350B32DE42C /* SettingsView.swift */,
+				69A8F436DFE1FFF50F15599A /* TemperatureDetailView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		88FDF1D08DD9C1AA2C2BFFF8 /* Link */ = {
+			isa = PBXGroup;
+			children = (
+				01CF5ECE28103C519C778983 /* BluetoothLink.swift */,
+				A40E03CF461BB842C16970DC /* BoardLink.swift */,
+				867C8F68BE165F828E7B8ED5 /* DemoBoard.swift */,
+			);
+			path = Link;
+			sourceTree = "<group>";
+		};
+		98F50AE03A1AFB85C69BC3DE /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BBB415D370BC05F3121EA073 /* Hearth.app */,
+				E0CFC3FDE9AFA811C83CAAAA /* HearthTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		D9E3111B340BDA29AEAC8CCE /* Protocol */ = {
+			isa = PBXGroup;
+			children = (
+				A6267490A48B12BC6C1EBAED /* BoardMessage.swift */,
+				A7D337456CCF00D6B1A88FA5 /* LineFramer.swift */,
+			);
+			path = Protocol;
+			sourceTree = "<group>";
+		};
+		DDC076DA22527C53EB5BFDAD /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				856DFBC94C09EE62B432A36D /* Notifier.swift */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2D7ABE9138980FC7C7452AB4 /* HearthTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5F41D6681308336E792A6FBB /* Build configuration list for PBXNativeTarget "HearthTests" */;
+			buildPhases = (
+				F8FFBC0275DFF585AAF3C5EE /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F5CD8A42394C32FBD6674789 /* PBXTargetDependency */,
+			);
+			name = HearthTests;
+			packageProductDependencies = (
+			);
+			productName = HearthTests;
+			productReference = E0CFC3FDE9AFA811C83CAAAA /* HearthTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		ABA944F29E0E685433BF1BB9 /* Hearth */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8204C17A68C405B89B052CC5 /* Build configuration list for PBXNativeTarget "Hearth" */;
+			buildPhases = (
+				469F61F12DFB42DFB1A49571 /* Sources */,
+				3C0C77A0B65195075472243B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Hearth;
+			packageProductDependencies = (
+			);
+			productName = Hearth;
+			productReference = BBB415D370BC05F3121EA073 /* Hearth.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		74F50A572083448637AD5668 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					2D7ABE9138980FC7C7452AB4 = {
+						DevelopmentTeam = DCUSVD734A;
+						ProvisioningStyle = Automatic;
+					};
+					ABA944F29E0E685433BF1BB9 = {
+						DevelopmentTeam = DCUSVD734A;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 5F470BEF57B62126D22B9601 /* Build configuration list for PBXProject "Hearth" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 2C706C1AE1689716C72D5A82;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 98F50AE03A1AFB85C69BC3DE /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				ABA944F29E0E685433BF1BB9 /* Hearth */,
+				2D7ABE9138980FC7C7452AB4 /* HearthTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3C0C77A0B65195075472243B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AE5550E18C30EA99C41841F9 /* Assets.xcassets in Resources */,
+				0EEBA87CCC8CA37883658B6A /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		469F61F12DFB42DFB1A49571 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				31335F177BE54D578B7035D3 /* BluetoothLink.swift in Sources */,
+				82CADE82C39C46165C8361FE /* BoardLink.swift in Sources */,
+				E59689FD04E4F352938FFC8D /* BoardMessage.swift in Sources */,
+				8F1573720697030986F98BAF /* Components.swift in Sources */,
+				5849146C82FF295CF2043A8D /* ConnectSheet.swift in Sources */,
+				E7D135D338489F5B63BCB79B /* ConsoleView.swift in Sources */,
+				0754926BBCB0E2352E9360AC /* DemoBoard.swift in Sources */,
+				1E0BA3C2C1C69EA60730B071 /* DoorEvent.swift in Sources */,
+				8574065B4083FC91746961F8 /* DoorLogView.swift in Sources */,
+				1E1F1A0D9B87215DA10F9BA4 /* HearthApp.swift in Sources */,
+				A7393A2DE89D1F49084BC242 /* HomeStore.swift in Sources */,
+				04391EF27F56FD1F4F126023 /* HomeView.swift in Sources */,
+				D2B9F56956B76BAF27339A43 /* LimitSheet.swift in Sources */,
+				4A8884A33463C6DFFB66BAF7 /* LineFramer.swift in Sources */,
+				8FB55866E62AF31B11BBA5B1 /* Notifier.swift in Sources */,
+				C06D69E304EEB793DD136215 /* Preferences.swift in Sources */,
+				1256FDDF235F33F99A29089D /* RootView.swift in Sources */,
+				195206C9D49A327C1FA626E8 /* SettingsView.swift in Sources */,
+				CE36B93E02EE0B1F19FDBC71 /* TemperatureDetailView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F8FFBC0275DFF585AAF3C5EE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2825C9C2487A19AB7633895A /* HomeStoreTests.swift in Sources */,
+				D74DB32548C6D9A5FE884AB8 /* ProtocolTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F5CD8A42394C32FBD6674789 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = ABA944F29E0E685433BF1BB9 /* Hearth */;
+			targetProxy = E2210246BE19180541DD01B1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		142F4705846FDB92E3A2F49E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.glacialhex.hearth.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Hearth.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Hearth";
+			};
+			name = Debug;
+		};
+		2CBDA84443F610182FF64B25 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.glacialhex.hearth.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Hearth.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Hearth";
+			};
+			name = Release;
+		};
+		3DDC6F82367E3F1635F2BBCB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Hearth/Resources/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Hearth;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Hearth connects to your home controller board over Bluetooth to switch the lamp and plug and to read the door and temperature sensors.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.glacialhex.hearth;
+				PRODUCT_NAME = Hearth;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		679453576A5ED1D4896046C7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = DCUSVD734A;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		CB0D357C3A4A40A601B7A22F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = DCUSVD734A;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		DB6A562CD0B94DB812075DB8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Hearth/Resources/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Hearth;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Hearth connects to your home controller board over Bluetooth to switch the lamp and plug and to read the door and temperature sensors.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.glacialhex.hearth;
+				PRODUCT_NAME = Hearth;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5F41D6681308336E792A6FBB /* Build configuration list for PBXNativeTarget "HearthTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				142F4705846FDB92E3A2F49E /* Debug */,
+				2CBDA84443F610182FF64B25 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5F470BEF57B62126D22B9601 /* Build configuration list for PBXProject "Hearth" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CB0D357C3A4A40A601B7A22F /* Debug */,
+				679453576A5ED1D4896046C7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8204C17A68C405B89B052CC5 /* Build configuration list for PBXNativeTarget "Hearth" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DB6A562CD0B94DB812075DB8 /* Debug */,
+				3DDC6F82367E3F1635F2BBCB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 74F50A572083448637AD5668 /* Project object */;
+}

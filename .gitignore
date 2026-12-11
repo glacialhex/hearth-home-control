@@ -3,3 +3,9 @@ __pycache__/
 *.pyc
 .DS_Store
 *.blend1
+xcuserdata/
+*.xcuserstate
+DerivedData/
+app/build/
+*.ipa
+*.xcarchive

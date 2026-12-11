@@ -146,6 +146,23 @@ def self_test(port):
     lines.read_lines(0.4)
     roundtrip("HELLO", "ERR:HELLO")
 
+    # Firmware 1.1 extras. The USB link has extras on; EXT:0 shows what a spec-only
+    # link (the HC-05 by default) receives.
+    st = roundtrip("STATUS?", "ACK:STATUS?", 1.2)
+    fw = [l for l in st if l.startswith("FW:")]
+    check("STATUS? reports the firmware version (extras on)", bool(fw), f"{fw}")
+    door_open = "DOOR:OPEN" in st
+    roundtrip("EXT:0", "ACK:EXT:0")
+    st = roundtrip("STATUS?", "ACK:STATUS?", 1.2)
+    extras = [l for l in st if l.split(":")[0] in ("LIMIT", "MOTION", "LOCK", "OLED", "FW", "LIGHT", "GAS")]
+    check("EXT:0 -> STATUS? has spec lines only", not extras, f"extra lines {extras}")
+    roundtrip("EXT:1", "ACK:EXT:1")
+    if door_open:
+        roundtrip("LOCK:1", "ERR:LOCK:1")      # never lock while the door is open
+    else:
+        roundtrip("LOCK:1", "ACK:LOCK:1")
+    roundtrip("LOCK:0", "ACK:LOCK:0")
+
     passed = sum(results)
     print(f"\n{passed}/{len(results)} checks passed")
     return passed == len(results)

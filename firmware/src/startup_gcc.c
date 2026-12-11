@@ -17,6 +17,7 @@ void SysTick_Handler(void) __attribute__((weak, alias("Default_Handler")));
 void GPIOA_Handler(void)   __attribute__((weak, alias("Default_Handler")));
 void UART0_Handler(void)   __attribute__((weak, alias("Default_Handler")));
 void UART1_Handler(void)   __attribute__((weak, alias("Default_Handler")));
+void UART5_Handler(void)   __attribute__((weak, alias("Default_Handler")));
 void GPIOF_Handler(void)   __attribute__((weak, alias("Default_Handler")));
 
 #define VECTOR_COUNT (16 + 139)
@@ -38,6 +39,7 @@ const vector_t g_vectors[VECTOR_COUNT] = {
     [IRQ(5)]  = UART0_Handler,
     [IRQ(6)]  = UART1_Handler,
     [IRQ(30)] = GPIOF_Handler,
+    [IRQ(61)] = UART5_Handler,
 };
 #pragma GCC diagnostic pop
 

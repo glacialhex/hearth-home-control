@@ -1,0 +1,80 @@
+# Hearth: iOS companion app for the TM4C123 home controller.
+# Regenerate the Xcode project after editing this file:  cd app && xcodegen
+name: Hearth
+options:
+  bundleIdPrefix: com.glacialhex
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+  groupSortPosition: top
+
+settings:
+  base:
+    DEVELOPMENT_TEAM: DCUSVD734A
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    STRING_CATALOG_GENERATE_SYMBOLS: YES
+
+targets:
+  Hearth:
+    type: application
+    platform: iOS
+    sources:
+      - path: Hearth
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.glacialhex.hearth
+        PRODUCT_NAME: Hearth
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Hearth
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "Hearth connects to your home controller board over Bluetooth to switch the lamp and plug and to read the door and temperature sensors."
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_FILE: Hearth/Resources/Info.plist
+    info:
+      path: Hearth/Resources/Info.plist
+      properties:
+        UIBackgroundModes: [bluetooth-central]
+        ITSAppUsesNonExemptEncryption: false
+
+  HearthTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: HearthTests
+    dependencies:
+      - target: Hearth
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.glacialhex.hearth.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Hearth.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Hearth"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  Hearth:
+    build:
+      targets:
+        Hearth: all
+        HearthTests: [test]
+    test:
+      targets: [HearthTests]
+      gatherCoverageData: true
+    archive:
+      config: Release

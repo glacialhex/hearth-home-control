@@ -23,12 +23,16 @@
 #define SYSCTL_RCGCWD_R    REG32(SYSCTL_BASE + 0x600)
 #define SYSCTL_RCGCGPIO_R  REG32(SYSCTL_BASE + 0x608)
 #define SYSCTL_RCGCUART_R  REG32(SYSCTL_BASE + 0x618)
+#define SYSCTL_RCGCI2C_R   REG32(SYSCTL_BASE + 0x620)
 #define SYSCTL_RCGCADC_R   REG32(SYSCTL_BASE + 0x638)
+#define SYSCTL_RCGCPWM_R   REG32(SYSCTL_BASE + 0x640)
 #define SYSCTL_RCGCEEPROM_R REG32(SYSCTL_BASE + 0x658)
 #define SYSCTL_PRWD_R      REG32(SYSCTL_BASE + 0xA00)
 #define SYSCTL_PRGPIO_R    REG32(SYSCTL_BASE + 0xA08)
 #define SYSCTL_PRUART_R    REG32(SYSCTL_BASE + 0xA18)
+#define SYSCTL_PRI2C_R     REG32(SYSCTL_BASE + 0xA20)
 #define SYSCTL_PRADC_R     REG32(SYSCTL_BASE + 0xA38)
+#define SYSCTL_PRPWM_R     REG32(SYSCTL_BASE + 0xA40)
 #define SYSCTL_PREEPROM_R  REG32(SYSCTL_BASE + 0xA58)
 
 #define SYSCTL_RIS_PLLLRIS    (1u << 6)
@@ -37,6 +41,9 @@
 #define SYSCTL_RCC_MOSCDIS    (1u << 0)
 #define SYSCTL_RCC_XTAL_M     (0x1Fu << 6)
 #define SYSCTL_RCC_XTAL_16MHZ (0x15u << 6)
+#define SYSCTL_RCC_USEPWMDIV  (1u << 20)
+#define SYSCTL_RCC_PWMDIV_M   (0x7u << 17)
+#define SYSCTL_RCC_PWMDIV_64  (0x5u << 17)
 #define SYSCTL_RCC2_USERCC2   (1u << 31)
 #define SYSCTL_RCC2_DIV400    (1u << 30)
 #define SYSCTL_RCC2_SYSDIV2_M (0x7Fu << 22)   /* SYSDIV2 + SYSDIV2LSB */
@@ -77,6 +84,7 @@
 /* ---------------------------------------------------------------- UART */
 #define UART0_BASE 0x4000C000u
 #define UART1_BASE 0x4000D000u
+#define UART5_BASE 0x40011000u
 
 #define UART_DR(base)   REG32((base) + 0x000)
 #define UART_ECR(base)  REG32((base) + 0x004)
@@ -118,6 +126,47 @@
 #define ADC0_PC_R      REG32(ADC0_BASE + 0xFC4)
 #define ADC0_CC_R      REG32(ADC0_BASE + 0xFC8)
 
+/* ---------------------------------------------------------------- ADC1 (extra analog sensors) */
+#define ADC1_BASE 0x40039000u
+#define ADC1_ACTSS_R   REG32(ADC1_BASE + 0x000)
+#define ADC1_RIS_R     REG32(ADC1_BASE + 0x004)
+#define ADC1_IM_R      REG32(ADC1_BASE + 0x008)
+#define ADC1_ISC_R     REG32(ADC1_BASE + 0x00C)
+#define ADC1_EMUX_R    REG32(ADC1_BASE + 0x014)
+#define ADC1_PSSI_R    REG32(ADC1_BASE + 0x028)
+#define ADC1_SAC_R     REG32(ADC1_BASE + 0x030)
+#define ADC1_SSMUX3_R  REG32(ADC1_BASE + 0x0A0)
+#define ADC1_SSCTL3_R  REG32(ADC1_BASE + 0x0A4)
+#define ADC1_SSFIFO3_R REG32(ADC1_BASE + 0x0A8)
+#define ADC1_PC_R      REG32(ADC1_BASE + 0xFC4)
+#define ADC1_CC_R      REG32(ADC1_BASE + 0xFC8)
+
+/* ---------------------------------------------------------------- I2C0 master (PB2 SCL, PB3 SDA) */
+#define I2C0_BASE 0x40020000u
+#define I2C0_MSA_R  REG32(I2C0_BASE + 0x000)
+#define I2C0_MCS_R  REG32(I2C0_BASE + 0x004)
+#define I2C0_MDR_R  REG32(I2C0_BASE + 0x008)
+#define I2C0_MTPR_R REG32(I2C0_BASE + 0x00C)
+#define I2C0_MIMR_R REG32(I2C0_BASE + 0x010)
+#define I2C0_MRIS_R REG32(I2C0_BASE + 0x014)
+#define I2C0_MICR_R REG32(I2C0_BASE + 0x01C)
+#define I2C0_MCR_R  REG32(I2C0_BASE + 0x020)
+#define I2C_MCS_RUN    (1u << 0)   /* write */
+#define I2C_MCS_START  (1u << 1)
+#define I2C_MCS_STOP   (1u << 2)
+#define I2C_MCS_BUSY   (1u << 0)   /* read */
+#define I2C_MCS_ERROR  (1u << 1)
+#define I2C_MCS_ARBLST (1u << 4)
+#define I2C_MCR_MFE    (1u << 4)
+
+/* ---------------------------------------------------------------- PWM0, generator 1 (PB4 = M0PWM2) */
+#define PWM0_BASE 0x40028000u
+#define PWM0_ENABLE_R  REG32(PWM0_BASE + 0x008)
+#define PWM0_1_CTL_R   REG32(PWM0_BASE + 0x080)
+#define PWM0_1_LOAD_R  REG32(PWM0_BASE + 0x090)
+#define PWM0_1_CMPA_R  REG32(PWM0_BASE + 0x098)
+#define PWM0_1_GENA_R  REG32(PWM0_BASE + 0x0A0)
+
 /* ---------------------------------------------------------------- EEPROM */
 #define EEPROM_BASE 0x400AF000u
 #define EEPROM_EEBLOCK_R  REG32(EEPROM_BASE + 0x004)
@@ -144,15 +193,19 @@
 #define NVIC_ST_CTRL_R    REG32(0xE000E010u)
 #define NVIC_ST_RELOAD_R  REG32(0xE000E014u)
 #define NVIC_ST_CURRENT_R REG32(0xE000E018u)
-#define NVIC_EN0_R        REG32(0xE000E100u)
+#define NVIC_EN0_R        REG32(0xE000E100u)   /* IRQ 0-31; EN1 at +4 for 32-63 */
 
 /* Interrupt numbers (vector index minus 16) */
 #define IRQ_GPIOA 0
 #define IRQ_UART0 5
 #define IRQ_UART1 6
 #define IRQ_GPIOF 30
+#define IRQ_UART5 61   /* datasheet table 2-9; lives in NVIC_EN1 */
 
-static inline void nvic_enable(unsigned irq) { NVIC_EN0_R = 1u << irq; }
+static inline void nvic_enable(unsigned irq)
+{
+    REG32(0xE000E100u + 4u * (irq >> 5)) = 1u << (irq & 31u);
+}
 
 static inline uint32_t irq_save(void)
 {
