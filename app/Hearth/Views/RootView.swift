@@ -9,6 +9,7 @@ struct RootView: View {
     @AppStorage(Pref.haptics) private var haptics = true
     @AppStorage(Pref.unit) private var unit: TemperatureUnit = .celsius
     @State private var tab: AppTab = .home
+    @State private var showingLimit = false
 
     var body: some View {
         @Bindable var store = store
@@ -37,10 +38,11 @@ struct RootView: View {
             set: { if !$0 { store.alarmAlert = nil } }
         )) {
             Button("OK", role: .cancel) {}
-            Button("Raise limit") { tab = .home; store.alarmAlert = nil }
+            Button("Raise limit") { tab = .home; showingLimit = true }
         } message: {
             Text(alarmMessage)
         }
+        .sheet(isPresented: $showingLimit) { LimitSheet() }
         .sensoryFeedback(.warning, trigger: store.alarmCount) { _, _ in haptics }
         .sensoryFeedback(.impact(weight: .light), trigger: store.doorEventCount) { _, _ in haptics }
     }

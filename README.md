@@ -216,9 +216,11 @@ HC-05: `--port /dev/cu.HC-05 --baud 9600` (Windows: `--port COM5`, needs `pip in
   clear when the limit changes, and the limit surviving a reset (EEPROM). With PE3 unconnected
   the ADC floats, so `TEMP` wanders around 28-30 °C until the LM35 is wired.
 - **Firmware 1.1** (BLE link, extras routing, OLED, servo, light and gas) builds without
-  warnings (8.4 KB flash, 3.3 KB RAM) but **has not been flashed yet.**
+  warnings (8.5 KB flash, 3.3 KB RAM) but **has not been flashed yet.** The verified 1.0
+  firmware is tagged `firmware-1.0`, as a fallback.
 - **App:** the unit tests pass, and every screen was checked against the demo board in the
-  simulator. Not yet tested with a real HM-10.
+  simulator, including the temperature alarm alert. The Bluetooth link has not been tested
+  yet: the simulator has no Bluetooth, so it needs a real iPhone and an HM-10.
 - **Not yet tested:** the HC-05 link, relays, door switch and real temperatures.
 
 ## Settings (`firmware/src/config.h`)
