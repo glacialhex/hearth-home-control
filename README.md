@@ -3,7 +3,7 @@
 A CSE322 project on the TM4C123GH6PM LaunchPad (EK-TM4C123GXL). A phone switches a 220 V lamp
 and a power plug through relays, watches a magnetic door switch, and gets the room temperature
 from an LM35 every second, with an alarm above a limit set from the phone. **Hearth** is the
-iPhone app for it.
+app for it, on iPhone and Android.
 
 <p align="center">
   <img src="docs/images/app-home.png" width="250" alt="Home screen: temperature, lamp, plug, door and sensors">
@@ -17,6 +17,7 @@ iPhone app for it.
 |---|---|
 | `firmware/` | Register-level C firmware (no TivaWare), GCC Makefile, linker script |
 | `app/` | Hearth, the SwiftUI iPhone app (iOS 18+), with Siri and Shortcuts |
+| `android/` | Hearth for Android (8.0+), in Kotlin and Jetpack Compose |
 | `homebridge/` | Homebridge plugin: the board in Apple Home through a Pi or computer |
 | `bridge/` | ESP32 firmware: the board in Apple Home on its own, and a BLE link for the app |
 | `tools/serial_console.py` | Talks to the board the way the app does, plus a protocol self-test |
@@ -187,6 +188,60 @@ numbers each build from the clock. To use your own Apple developer account, chan
 
 Privacy: the app collects nothing and makes no network connections ([PRIVACY.md](PRIVACY.md)).
 
+## The Android app
+
+<p align="center">
+  <img src="docs/images/android-home.png" width="220" alt="Android home screen: temperature, lamp, plug, door and sensors">
+  &nbsp;
+  <img src="docs/images/android-temperature.png" width="220" alt="Android temperature chart with the alarm limit">
+  &nbsp;
+  <img src="docs/images/android-door-log.png" width="220" alt="Android door log grouped by day">
+</p>
+
+The same app for Android 8.0 and later: switches, temperature chart and alarm, door log,
+extras, console and demo board. What's different from the iPhone app:
+
+- **It connects to the HC-05 too**, over Bluetooth Classic, as well as to the HM-10 and the
+  ESP32 bridge over BLE. An HC-05 may need pairing first in the phone's Bluetooth settings; its
+  PIN is usually `1234`.
+- While it's connected to a real board, it shows a permanent notification. Android needs that to
+  keep the link, the door log and the alarms running in the background.
+- Instead of Siri, it has quick-settings tiles for the lamp and plug, and shortcuts when you
+  long-press the app icon.
+
+Building needs JDK 17 or later and the Android SDK with platform 36.1. Set `ANDROID_HOME`, or
+open `android/` once in Android Studio.
+
+```bash
+cd android && ./gradlew assembleDebug
+```
+
+Turn on USB debugging on the phone, plug it in, and install the APK:
+
+```bash
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+This is a debug build; there is no signed release yet. The unit tests cover framing, parsing,
+ACK tracking, door logging, reconnecting and the demo board:
+
+```bash
+cd android && ./gradlew testDebugUnitTest
+```
+
+One more test runs the app's code against `tools/board_sim.py`. It's skipped unless
+`HEARTH_BOARD` names the simulator's port; `BoardSimTest.kt` has the two commands.
+
+| Folder (in `android/app/src/main/java/com/glacialhex/hearth/`) | Contents |
+|---|---|
+| `protocol/` | Line framing, message parsing and commands |
+| `link/` | BLE and HC-05 links, the scanner and the demo board |
+| `model/` | `HomeStore` (board state, pending commands, alarm) and the door log (Room) |
+| `support/` | Settings, notifications, the background service, tiles and shortcuts |
+| `ui/` | Compose screens |
+
+The icons are Google's Material Symbols (Apache License 2.0).
+
 ## Apple Home (HomeKit)
 
 Two ways to put the board in Apple Home. Pick one: with both, every accessory shows up twice.
@@ -272,6 +327,12 @@ python3 tools/serial_console.py --port /tmp/hearth-board --test
   simulator, including the temperature alarm alert. Every Siri action passes against the
   demo board. The Bluetooth link has not been tested yet: the simulator has no Bluetooth,
   so it needs a real iPhone and an HM-10 or the ESP32 bridge.
+- **Android app:** the unit tests pass, including the one against `board_sim.py`. Every screen
+  was checked against the demo board on an Android 17 emulator, along with the alarm and gas
+  notifications, the lamp tile and the lamp shortcut.
+  - With a board address that doesn't exist, both Bluetooth links keep retrying and the
+    background service stays up.
+  - Not yet tested: a real phone, or a real connection to the HC-05, HM-10 or ESP32 bridge.
 - **Homebridge plugin:** tested against `board_sim.py` on macOS and on a Raspberry Pi
   (Debian 13, Homebridge 2.5).
   - The plugin's own tests pass on both.
