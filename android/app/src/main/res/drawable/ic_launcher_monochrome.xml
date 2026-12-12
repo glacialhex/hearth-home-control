@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon for themed icons (Android 13+). Shapes and colours from app/scripts/make_icon.swift. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group
+        android:pivotX="512"
+        android:pivotY="530"
+        android:scaleX="0.62"
+        android:scaleY="0.62"
+        android:translateY="-18">
+        <path
+            android:pathData="M206,476L512,214L818,476M296,404L296,818L728,818L728,404"
+            android:strokeWidth="66"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M512,492C569.2,561.2 616,603.7 616,667.6C616,720.8 572.3,758 512,758C451.7,758 408,720.8 408,667.6C408,603.7 454.8,561.2 512,492Z" />
+    </group>
+</vector>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hearth</string>
+    <string name="lamp">Lamp</string>
+    <string name="plug">Plug</string>
+    <string name="shortcut_lamp">Switch lamp</string>
+    <string name="shortcut_lamp_long">Switch the lamp on or off</string>
+    <string name="shortcut_plug">Switch plug</string>
+    <string name="shortcut_plug_long">Switch the plug on or off</string>
+</resources>

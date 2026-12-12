@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="switch_lamp"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_lamp"
+        android:shortcutShortLabel="@string/shortcut_lamp"
+        android:shortcutLongLabel="@string/shortcut_lamp_long">
+        <intent
+            android:action="com.glacialhex.hearth.SWITCH_LAMP"
+            android:targetPackage="com.glacialhex.hearth"
+            android:targetClass="com.glacialhex.hearth.support.ShortcutActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="switch_plug"
+        android:enabled="true"
+        android:icon="@drawable/shortcut_plug"
+        android:shortcutShortLabel="@string/shortcut_plug"
+        android:shortcutLongLabel="@string/shortcut_plug_long">
+        <intent
+            android:action="com.glacialhex.hearth.SWITCH_PLUG"
+            android:targetPackage="com.glacialhex.hearth"
+            android:targetClass="com.glacialhex.hearth.support.ShortcutActivity" />
+    </shortcut>
+</shortcuts>
