@@ -261,9 +261,13 @@ python3 tools/serial_console.py --port /tmp/hearth-board --test
   reports, every command and ACK, `STATUS?`, `ERR`, CRLF and lower-case input, alarm set and
   clear when the limit changes, and the limit surviving a reset (EEPROM). With PE3 unconnected
   the ADC floats, so `TEMP` wanders around 28-30 °C until the LM35 is wired.
-- **Firmware 1.1** (BLE link, extras routing, OLED, servo, light and gas) builds without
-  warnings (8.5 KB flash, 3.3 KB RAM) but **has not been flashed yet.** The verified 1.0
-  firmware is tagged `firmware-1.0`, as a fallback.
+- **Firmware 1.1 on the real board (Dec 12, no parts connected):** flashed, and the
+  29-check protocol test passes over USB. It covers commands and ACKs, `STATUS?` with the
+  extras and `FW:1.1.0`, the alarm, `EXT:0`/`EXT:1`, and the latch refusing while the door
+  is open. It builds without warnings (8.5 KB flash, 3.3 KB RAM).
+  - Not yet tried with real parts: the OLED, servo, light and gas sensors, and the BLE link
+    on UART5.
+  - The 1.0 firmware is tagged `firmware-1.0` as a fallback.
 - **App:** the unit tests pass, and every screen was checked against the demo board in the
   simulator, including the temperature alarm alert. Every Siri action passes against the
   demo board. The Bluetooth link has not been tested yet: the simulator has no Bluetooth,
@@ -275,7 +279,8 @@ python3 tools/serial_console.py --port /tmp/hearth-board --test
     open, sensor events, and **No Response** once the board was gone.
   - Not yet run against the real board.
 - **ESP32 bridge:** builds for the ESP32 and ESP32-S3, and its protocol code passes its unit
-  tests. Not yet run on hardware.
+  tests. On a real ESP32 DevKit it boots, and HomeSpan validates all its accessories.
+  - Not yet tested: talking to the board over UART5, Apple Home pairing, and the phone link.
 - **Not yet tested:** the HC-05 link, relays, door switch and real temperatures.
 
 ## Settings (`firmware/src/config.h`)

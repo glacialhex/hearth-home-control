@@ -18,11 +18,11 @@ shows up twice in Home.
 Remove the HM-10 first: only one device can drive PE4. Both chips use 3.3 V logic, so the
 wires go straight across.
 
-| ESP32 | LaunchPad | |
+| ESP32 DevKit pin | LaunchPad pin | |
 |---|---|---|
-| GPIO16 (RX) | PE5 (U5Tx) | board → bridge |
-| GPIO17 (TX) | PE4 (U5Rx) | bridge → board |
-| GND | GND | |
+| GPIO16, labelled **RX2** | PE5 (U5Tx), **J1 pin 6** | board → bridge |
+| GPIO17, labelled **TX2** | PE4 (U5Rx), **J1 pin 5** | bridge → board |
+| GND | GND, e.g. **J2 pin 1** | |
 
 Power the ESP32 from its own USB cable, or from the same 5 V pin the HM-10's VCC used,
 into the DevKit's 5V / VIN pin.
@@ -114,4 +114,8 @@ PLATFORMIO_BUILD_FLAGS=-DBRIDGE_NO_BLE pio run -e esp32dev -t upload
   link keeps working through that.
 
 **Status:** builds without warnings for both boards. On the ESP32 it uses 22 % of RAM and
-86 % of the app partition; on the S3, 21 % and 81 %. It hasn't been run on hardware yet.
+86 % of the app partition; on the S3, 21 % and 81 %.
+
+On a real ESP32 DevKit (Dec 12) it boots, and HomeSpan validates every accessory with no
+warnings. Not yet tested: talking to the board over UART5, Apple Home pairing, and the
+phone link.

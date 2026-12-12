@@ -133,6 +133,10 @@ def self_test(port):
     roundtrip("PLUG:0", "ACK:PLUG:0")
 
     # Alarm: a limit far below room temperature must raise ALARM:1, far above must clear it.
+    # ALARM: is sent only when it changes, so start from a known "off": with no LM35 on PE3
+    # the reading drifts and can already be above the usual 30 degC limit.
+    lines.send("LIMIT:500")
+    lines.read_lines(1.0)
     got = roundtrip("LIMIT:-50", "ACK:LIMIT:-50", 1.5)
     check("LIMIT below temperature -> ALARM:1", "ALARM:1" in got, f"got {got}")
     got = roundtrip("LIMIT:500", "ACK:LIMIT:500", 1.5)
