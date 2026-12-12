@@ -135,7 +135,7 @@ struct LockDoorIntent: AppIntent {
 
 struct UnlockDoorIntent: AppIntent {
     static let title: LocalizedStringResource = "Unlock the Door"
-    static let description = IntentDescription("Turns the latch to unlocked. Needs an unlocked iPhone.")
+    static let description = IntentDescription("Turns the latch to unlocked. Asks you to unlock your device first.")
     // Opening the door from a locked phone would let anyone holding it in.
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
