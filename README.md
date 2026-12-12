@@ -310,13 +310,15 @@ python3 tools/serial_console.py --port /tmp/hearth-board --test
 
 ## Parts for the extras
 
-| Part | Notes |
-|---|---|
-| HM-10 BLE 4.0 module (or AT-09, MLT-BT05, JDY-08, HC-08) | needed for the iPhone app; 9600 baud by default |
-| 0.96" 128×64 I²C OLED, SSD1306, 4-pin | power it from 3.3 V |
-| SG90 micro servo | 5 V from the external supply |
-| LDR light-sensor module (or an LDR and a 10 kΩ resistor) | |
-| MQ-2 gas sensor module, 10 kΩ and 20 kΩ resistors | divider keeps AO under 3.3 V |
+[`docs/shopping-list.html`](docs/shopping-list.html) lists everything to buy, down to screws,
+pin headers and fuses, with quantities and what each is for. Three parts need the right
+version:
+
+- **Buzzer:** an active, **high-level-trigger** module. The firmware sets PA6 high to sound it,
+  so a low-level-trigger module would sound all the time.
+- **Light and gas sensors:** the 4-pin modules with an **AO** pin. The gas sensor also needs a
+  10 kΩ / 20 kΩ divider to keep AO under 3.3 V.
+- **5 V supply:** 3 A with all the extras and the ESP32; 1 A covers only the required parts.
 
 ## 3D-printed parts (`cad/`)
 
