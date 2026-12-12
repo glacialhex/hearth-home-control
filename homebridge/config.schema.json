@@ -1,0 +1,33 @@
+{
+  "pluginAlias": "HearthBoard",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "Connect the LaunchPad's USB port (the one marked DEBUG) to this computer. Hearth finds it on its own; set a port only if you have more than one.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "default": "Hearth",
+        "required": true,
+        "description": "Prefix for the accessory names in Home."
+      },
+      "port": {
+        "title": "Serial port",
+        "type": "string",
+        "placeholder": "auto",
+        "description": "Leave empty to find the LaunchPad automatically, or give a path such as /dev/serial/by-id/usb-Texas_Instruments_In-Circuit_Debug_Interface_...-if00."
+      },
+      "baudRate": {
+        "title": "Baud rate",
+        "type": "integer",
+        "default": 115200,
+        "oneOf": [
+          { "title": "115200 (LaunchPad USB)", "enum": [115200] },
+          { "title": "9600 (HC-05 / HM-10 UART)", "enum": [9600] }
+        ]
+      }
+    }
+  }
+}
