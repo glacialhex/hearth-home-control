@@ -209,8 +209,8 @@ extras, console and demo board. What's different from the iPhone app:
 - Instead of Siri, it has quick-settings tiles for the lamp and plug, and shortcuts when you
   long-press the app icon.
 
-Building needs JDK 17 or later and the Android SDK with platform 36.1. Set `ANDROID_HOME`, or
-open `android/` once in Android Studio.
+Building needs a JDK (17 is the minimum; JDK 25 is what it has been built with) and the Android
+SDK with platform 36.1. Set `ANDROID_HOME`, or open `android/` once in Android Studio.
 
 ```bash
 cd android && ./gradlew assembleDebug
@@ -328,11 +328,13 @@ python3 tools/serial_console.py --port /tmp/hearth-board --test
   demo board. The Bluetooth link has not been tested yet: the simulator has no Bluetooth,
   so it needs a real iPhone and an HM-10 or the ESP32 bridge.
 - **Android app:** the unit tests pass, including the one against `board_sim.py`. Every screen
-  was checked against the demo board on an Android 17 emulator, along with the alarm and gas
-  notifications, the lamp tile and the lamp shortcut.
+  was checked against the demo board on an Android 17 emulator, along with the alarm, gas and
+  door notifications, the quick-settings tiles and the shortcuts.
   - With a board address that doesn't exist, both Bluetooth links keep retrying and the
     background service stays up.
   - Not yet tested: a real phone, or a real connection to the HC-05, HM-10 or ESP32 bridge.
+  - Not yet tested: Android 8 to 16. Before Android 12 the app asks for location instead of the
+    Bluetooth permission, and that path has never run.
 - **Homebridge plugin:** tested against `board_sim.py` on macOS and on a Raspberry Pi
   (Debian 13, Homebridge 2.5).
   - The plugin's own tests pass on both.
