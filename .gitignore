@@ -9,3 +9,8 @@ DerivedData/
 app/build/
 *.ipa
 *.xcarchive
+
+# Homebridge plugin
+homebridge/node_modules/
+# ESP32 bridge
+bridge/.pio/
