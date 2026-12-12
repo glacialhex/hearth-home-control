@@ -16,8 +16,11 @@ iPhone app for it.
 | Folder | What is in it |
 |---|---|
 | `firmware/` | Register-level C firmware (no TivaWare), GCC Makefile, linker script |
-| `app/` | Hearth, the SwiftUI iPhone app (iOS 18+) |
+| `app/` | Hearth, the SwiftUI iPhone app (iOS 18+), with Siri and Shortcuts |
+| `homebridge/` | Homebridge plugin: the board in Apple Home through a Pi or computer |
+| `bridge/` | ESP32 firmware: the board in Apple Home on its own, and a BLE link for the app |
 | `tools/serial_console.py` | Talks to the board the way the app does, plus a protocol self-test |
+| `tools/board_sim.py` | A simulated board on a pseudo-terminal, for testing without hardware |
 | `docs/wiring.html` | Interactive wiring guide (low voltage, 220 V, pin table, extras) |
 | `cad/` | Parametric Blender script, STL files, `.blend`, preview render |
 
@@ -34,6 +37,9 @@ Apple-certified accessories. So the board also carries an HM-10 Bluetooth LE mod
 iPhone. All three links use the same text protocol and can be connected at the same time.
 The HC-05 stays wired exactly as the spec says, so the course test setup still works.
 **Check with the TA that an iPhone app over BLE is acceptable for the demo.**
+
+The board can also join Apple Home, through a Raspberry Pi or computer on its USB port, or
+through an ESP32 in place of the HM-10. See [Apple Home](#apple-home-homekit).
 
 ## Pin map (fixed by the course)
 
@@ -125,7 +131,9 @@ only when `DOOR:` *changes*, so a status reply never logs a fake event.
 
 ## The iPhone app
 
-Hearth needs the HM-10 on the board (see above), or nothing at all in demo mode.
+**Public beta:** [join on TestFlight](https://testflight.apple.com/join/sWSXk3XX) (iOS 18 or
+later). Hearth needs the HM-10 or the ESP32 bridge on the board, or nothing at all in demo
+mode.
 
 - **Lamp and plug** switches. A switch shows the change straight away and settles once the
   board's `ACK` arrives. If no `ACK` comes within 3 s, the app says the command was lost.
@@ -138,6 +146,12 @@ Hearth needs the HM-10 on the board (see above), or nothing at all in demo mode.
 - **Extras** appear when the board has them: motion, light, gas alarm, door latch.
 - **Demo board** runs simulated firmware inside the app, so every feature works with no hardware.
 - **Console** shows the raw protocol lines and can send any command.
+- **Siri and Shortcuts:** "Check my home in Hearth", "Turn on the lamp in Hearth",
+  "What's the temperature in Hearth", "Is the door open in Hearth", "Lock the door with
+  Hearth". Each action waits for the board's `ACK` before it reports success. If the board
+  refuses, for example locking with the door open, Siri says why. Unlocking asks for Face ID
+  first. The same actions are in the Shortcuts app for automations, along with setting the
+  alarm limit.
 - Reconnects to the last board on its own and stays connected in the background. °C or °F.
 
 ```bash
@@ -149,8 +163,11 @@ cd app && xcodegen generate && open Hearth.xcodeproj
 ```
 
 Built with Xcode 27 (iOS 27 SDK); runs on iOS 18 and later. The Xcode project is generated
-from `app/project.yml`; after adding or removing files, run `xcodegen generate` again. Tests
-(protocol parsing, ACK tracking, door logging, alarm, demo board):
+from `app/project.yml`; after adding or removing files, run `xcodegen generate` again.
+
+The tests cover protocol parsing, ACK tracking, door logging, the alarm and the demo board.
+`HearthIntentTests` also runs every Siri action, out of process, against the installed app
+and its demo board:
 
 ```bash
 xcodebuild test -project app/Hearth.xcodeproj -scheme Hearth -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
@@ -165,9 +182,26 @@ numbers each build from the clock. To use your own Apple developer account, chan
 | `Protocol/` | Line framing, message parsing and commands (no UI, fully unit-tested) |
 | `Link/` | CoreBluetooth link (HM-10 `FFE0` and Nordic UART modules) and the demo board |
 | `Model/` | `HomeStore` (board state, pending commands, alarm, door logging) and the SwiftData door log |
+| `Intents/` | Siri and Shortcuts actions (App Intents) |
 | `Views/` | SwiftUI screens |
 
 Privacy: the app collects nothing and makes no network connections ([PRIVACY.md](PRIVACY.md)).
+
+## Apple Home (HomeKit)
+
+Two ways to put the board in Apple Home. Pick one: with both, every accessory shows up twice.
+
+| | [Homebridge plugin](homebridge/) | [ESP32 bridge](bridge/) |
+|---|---|---|
+| Runs on | A Raspberry Pi, Mac or PC running Homebridge | An ESP32 or ESP32-S3 in place of the HM-10 |
+| Connects to the board by | The LaunchPad's USB cable | UART5 (PE4/PE5), the HM-10's wires |
+| The Hearth app | Still uses the HM-10 | Connects through the ESP32 instead |
+| Needs a computer left on | Yes | No |
+
+Either way Home gets the lamp (light), plug (outlet), door (contact sensor) and temperature.
+It also gets motion, light level, gas (smoke sensor) and the door latch (lock) once the
+board reports them. Commands wait for the board's `ACK`. A refused command flips back in
+Home, and a silent board shows **No Response** instead of old values.
 
 ## Build and flash the firmware (macOS)
 
@@ -209,6 +243,18 @@ python3 tools/serial_console.py
 The first runs a 29-check protocol test; the second is an interactive console. Through a paired
 HC-05: `--port /dev/cu.HC-05 --baud 9600` (Windows: `--port COM5`, needs `pip install pyserial`).
 
+**No board?** `tools/board_sim.py` acts like firmware 1.1 on a pseudo-terminal: the same
+replies, ACK/ERR rules, extras and gas-alarm hysteresis. Type room events into it
+(`door open`, `temp 31.5`, `motion 1`, `gas 70`, `button lamp`):
+
+```bash
+python3 tools/board_sim.py --link /tmp/hearth-board --light --gas
+```
+
+```bash
+python3 tools/serial_console.py --port /tmp/hearth-board --test
+```
+
 **What has been tested**
 
 - **Firmware 1.0 on the real board (Dec 10, no parts connected):** flashing, 1 s `TEMP`
@@ -219,8 +265,17 @@ HC-05: `--port /dev/cu.HC-05 --baud 9600` (Windows: `--port COM5`, needs `pip in
   warnings (8.5 KB flash, 3.3 KB RAM) but **has not been flashed yet.** The verified 1.0
   firmware is tagged `firmware-1.0`, as a fallback.
 - **App:** the unit tests pass, and every screen was checked against the demo board in the
-  simulator, including the temperature alarm alert. The Bluetooth link has not been tested
-  yet: the simulator has no Bluetooth, so it needs a real iPhone and an HM-10.
+  simulator, including the temperature alarm alert. Every Siri action passes against the
+  demo board. The Bluetooth link has not been tested yet: the simulator has no Bluetooth,
+  so it needs a real iPhone and an HM-10 or the ESP32 bridge.
+- **Homebridge plugin:** tested against `board_sim.py` on macOS and on a Raspberry Pi
+  (Debian 13, Homebridge 2.5).
+  - The plugin's own tests pass on both.
+  - A full Homebridge run on the Mac covered switching, the latch refusing with the door
+    open, sensor events, and **No Response** once the board was gone.
+  - Not yet run against the real board.
+- **ESP32 bridge:** builds for the ESP32 and ESP32-S3, and its protocol code passes its unit
+  tests. Not yet run on hardware.
 - **Not yet tested:** the HC-05 link, relays, door switch and real temperatures.
 
 ## Settings (`firmware/src/config.h`)
