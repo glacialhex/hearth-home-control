@@ -76,6 +76,8 @@ final class HomeStore {
     @ObservationIgnored private var sessionDoor: Bool?
     @ObservationIgnored private var timeouts: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private var noticeTask: Task<Void, Never>?
+    /// Callers of `perform(_:)` waiting for the board to answer.
+    @ObservationIgnored private var waiters: [Waiter] = []
 
     // MARK: - Lifecycle
 
@@ -167,6 +169,7 @@ final class HomeStore {
             pending.removeAll()
             timeouts.values.forEach { $0.cancel() }
             timeouts.removeAll()
+            finishAll(.notConnected)
         }
     }
 
@@ -174,6 +177,7 @@ final class HomeStore {
         lamp = nil; plug = nil; doorOpen = nil; temperature = nil; alarm = false; limit = nil
         motion = nil; light = nil; gas = nil; gasAlarm = false; lock = nil; hasDisplay = false
         firmware = nil; lastHeard = nil; history = []; pending = [:]; sessionDoor = nil
+        finishAll(.notConnected)
     }
 
     // MARK: - Commands
@@ -227,6 +231,7 @@ final class HomeStore {
     }
 
     private func timedOut(key: String, command: BoardCommand) {
+        finish(command, .timedOut)
         guard pending[key] == command else { return }
         pending[key] = nil
         timeouts[key] = nil
@@ -250,11 +255,13 @@ final class HomeStore {
         case .lock(let locked): lock = locked
         case .status, .extended: break
         }
+        finish(command, .confirmed)
     }
 
     private func refused(_ text: String) {
         guard let command = BoardCommand(text: text) else { return }
         if case .extended = command { return }  // firmware 1.0 doesn't know EXT; harmless
+        finish(command, .refused)
         let key = command.key
         guard pending[key] == command else { return }
         pending[key] = nil
@@ -265,6 +272,76 @@ final class HomeStore {
         } else {
             show(.error, "The board refused \(command.text).")
         }
+    }
+
+    // MARK: - Waiting for an answer (Siri and Shortcuts)
+
+    enum Outcome: Sendable { case confirmed, refused, timedOut, notConnected }
+
+    private struct Waiter {
+        let id: UUID
+        let command: BoardCommand
+        let continuation: CheckedContinuation<Outcome, Never>
+    }
+
+    /// Sends a command and waits until the board confirms it, refuses it, or stays quiet
+    /// past the ACK timeout. Only for commands the board ACKs (lamp, plug, limit, lock).
+    func perform(_ command: BoardCommand) async -> Outcome {
+        guard status.isConnected else { return .notConnected }
+        let id = UUID()
+        return await withCheckedContinuation { continuation in
+            waiters.append(Waiter(id: id, command: command, continuation: continuation))
+            send(command)
+            // A later command for the same setting cancels this one's ACK timer, so keep
+            // a backstop of our own.
+            Task { [weak self] in
+                try? await Task.sleep(for: Self.ackTimeout + .milliseconds(500))
+                self?.finish(id: id, .timedOut)
+            }
+        }
+    }
+
+    /// Brings up the link the app used last (Siri can start the app without showing it)
+    /// and waits until the board is connected and has said something.
+    func waitForBoard(timeout: Duration = .seconds(10)) async -> Bool {
+        if linkKind == nil { resume() }
+        guard linkKind != nil else { return false }
+        let clock = ContinuousClock()
+        let deadline = clock.now + timeout
+        while clock.now < deadline {
+            if status.isConnected, lastHeard != nil { return true }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        return status.isConnected
+    }
+
+    /// Waits a little for a value the board reports on its own (STATUS? asks for all of them).
+    func waitFor<Value>(_ read: () -> Value?, timeout: Duration = .seconds(3)) async -> Value? {
+        let clock = ContinuousClock()
+        let deadline = clock.now + timeout
+        while clock.now < deadline {
+            if let value = read() { return value }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        return read()
+    }
+
+    private func finish(_ command: BoardCommand, _ outcome: Outcome) {
+        let done = waiters.filter { $0.command == command }
+        guard !done.isEmpty else { return }
+        waiters.removeAll { $0.command == command }
+        done.forEach { $0.continuation.resume(returning: outcome) }
+    }
+
+    private func finish(id: UUID, _ outcome: Outcome) {
+        guard let index = waiters.firstIndex(where: { $0.id == id }) else { return }
+        waiters.remove(at: index).continuation.resume(returning: outcome)
+    }
+
+    private func finishAll(_ outcome: Outcome) {
+        let done = waiters
+        waiters.removeAll()
+        done.forEach { $0.continuation.resume(returning: outcome) }
     }
 
     // MARK: - Shown values (pending command wins, so toggles respond instantly)

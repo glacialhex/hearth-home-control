@@ -1,3 +1,4 @@
+import AppIntents
 import Charts
 import SwiftData
 import SwiftUI
@@ -299,6 +300,16 @@ private struct MiniChart: View {
 private struct ApplianceTile: View {
     enum Kind { case lamp, plug }
     let kind: Kind
+
+    /// Taps in the app teach Siri what to suggest; it doesn't learn them on its own.
+    private static func donate(kind: Kind, on: Bool) {
+        let appliance: Appliance = kind == .lamp ? .lamp : .plug
+        if on {
+            IntentDonationManager.shared.donate(intent: TurnOnApplianceIntent(appliance: appliance))
+        } else {
+            IntentDonationManager.shared.donate(intent: TurnOffApplianceIntent(appliance: appliance))
+        }
+    }
     @Environment(HomeStore.self) private var store
     @AppStorage(Pref.haptics) private var haptics = true
 
@@ -320,6 +331,7 @@ private struct ApplianceTile: View {
         Button {
             let next = !on
             kind == .lamp ? store.setLamp(next) : store.setPlug(next)
+            Self.donate(kind: kind, on: next)
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
@@ -504,6 +516,8 @@ private struct LockTile: View {
     var body: some View {
         Button {
             store.setLock(!locked)
+            // Only locking is suggested; Siri shouldn't offer to open the door.
+            if !locked { IntentDonationManager.shared.donate(intent: LockDoorIntent()) }
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {

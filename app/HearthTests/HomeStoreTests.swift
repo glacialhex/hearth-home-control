@@ -120,3 +120,68 @@ struct DemoBoardTests {
         #expect(lines.contains("LIMIT:30"))
     }
 }
+
+/// The awaitable path Siri and Shortcuts use: send, then wait for ACK or ERR.
+@MainActor
+@Suite("Waiting for the board")
+struct PerformTests {
+    let store = HomeStore()
+    let link = FakeLink()
+
+    init() {
+        store.attachForTesting(link)
+        link.status = .connected("Test board")
+    }
+
+    /// Starts `perform` and returns once the command is on the wire.
+    private func start(_ command: BoardCommand) async -> Task<HomeStore.Outcome, Never> {
+        let task = Task { await store.perform(command) }
+        while !link.sent.contains(command.text) { await Task.yield() }
+        return task
+    }
+
+    @Test func ackConfirms() async {
+        let task = await start(.lamp(true))
+        link.board("ACK:LAMP:1")
+        #expect(await task.value == .confirmed)
+        #expect(store.lamp == true)
+    }
+
+    @Test func errRefuses() async {
+        link.board("DOOR:OPEN")
+        let task = await start(.lock(true))
+        link.board("ERR:LOCK:1")
+        #expect(await task.value == .refused)
+    }
+
+    @Test func ackForAnotherValueDoesNotConfirm() async {
+        let task = await start(.plug(true))
+        link.board("ACK:PLUG:0")                 // another phone switched it off
+        link.board("ACK:PLUG:1")
+        #expect(await task.value == .confirmed)
+        #expect(store.plug == true)
+    }
+
+    @Test func disconnectEndsTheWait() async {
+        let task = await start(.limit(30))
+        link.status = .disconnected
+        #expect(await task.value == .notConnected)
+    }
+
+    @Test func notConnectedReturnsAtOnce() async {
+        link.status = .disconnected
+        #expect(await store.perform(.lamp(true)) == .notConnected)
+        #expect(!link.sent.contains("LAMP:1"))
+    }
+
+    @Test func silenceTimesOut() async {
+        let task = await start(.lamp(false))
+        #expect(await task.value == .timedOut)
+    }
+
+    @Test func summaryReadsLikeSpeech() {
+        link.board("TEMP:31.5", "ALARM:1", "LIMIT:30", "LAMP:1", "PLUG:0", "DOOR:CLOSED", "LOCK:1")
+        #expect(store.spokenSummary(unit: .celsius)
+            == "It's 31.5 °C, above your 30 °C limit. The lamp is on and the plug is off. The door is closed and locked.")
+    }
+}

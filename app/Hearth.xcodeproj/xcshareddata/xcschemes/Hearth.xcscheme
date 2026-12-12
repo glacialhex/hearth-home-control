@@ -29,6 +29,20 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "77D8A60725B9BF4ADD0B38DE"
+               BuildableName = "HearthIntentTests.xctest"
+               BlueprintName = "HearthIntentTests"
+               ReferencedContainer = "container:Hearth.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "2D7ABE9138980FC7C7452AB4"
                BuildableName = "HearthTests.xctest"
                BlueprintName = "HearthTests"
@@ -62,6 +76,17 @@
                BlueprintIdentifier = "2D7ABE9138980FC7C7452AB4"
                BuildableName = "HearthTests.xctest"
                BlueprintName = "HearthTests"
+               ReferencedContainer = "container:Hearth.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "77D8A60725B9BF4ADD0B38DE"
+               BuildableName = "HearthIntentTests.xctest"
+               BlueprintName = "HearthIntentTests"
                ReferencedContainer = "container:Hearth.xcodeproj">
             </BuildableReference>
          </TestableReference>

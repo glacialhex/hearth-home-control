@@ -67,14 +67,30 @@ targets:
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Hearth.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Hearth"
         BUNDLE_LOADER: "$(TEST_HOST)"
 
+  HearthIntentTests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "27.0"
+    sources:
+      - path: HearthIntentTests
+    dependencies:
+      - target: Hearth
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.glacialhex.hearth.intenttests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Hearth
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+
 schemes:
   Hearth:
     build:
       targets:
         Hearth: all
         HearthTests: [test]
+        HearthIntentTests: [test]
     test:
-      targets: [HearthTests]
+      targets: [HearthTests, HearthIntentTests]
       gatherCoverageData: true
     archive:
       config: Release
