@@ -66,7 +66,7 @@ code{overflow-wrap:anywhere;font-family:"IBM Plex Mono",ui-monospace,monospace;f
   <h1>Home control wiring</h1>
   <p class="lede">EK-TM4C123GXL LaunchPad with the course pin map. The LaunchPad runs from its debug USB cable; the modules here run from one external 5 V supply, and that supply's GND is tied to a LaunchPad GND pin. Click a connection to trace its wire.</p>
 
-  <nav aria-label="Sections"><a href="#required">Required parts</a><a href="#extras-wiring">Extras</a><a href="#esp32">ESP32 bridge</a><a href="#mains-wiring">220 V side</a><a href="#power">Power</a></nav>
+  <nav aria-label="Sections"><a href="#required">Required parts</a><a href="#extras-wiring">Extras</a><a href="#board">Power board</a><a href="#esp32">ESP32 bridge</a><a href="#mains-wiring">220 V side</a><a href="#power">Power</a><a href="#cables">Cable list</a></nav>
 
   <figure id="required">
     <div class="sheet">
@@ -90,7 +90,7 @@ code{overflow-wrap:anywhere;font-family:"IBM Plex Mono",ui-monospace,monospace;f
   <p>None of these touch the required pins, so the course test setup still works with them unplugged. Firmware 1.1 skips any that are missing. The light and gas sensors stay off in <code>config.h</code> until you wire them, because an unconnected analog pin reads random values.</p>
   <figure>
     <div class="sheet">
-      <svg class="dia" id="xw" viewBox="0 0 1180 770" role="img" aria-label="Extras wiring: servo signal to PB4, motion sensor OUT to PA5, buzzer input to PA6, OLED SCL to PB2 and SDA to PB3, light sensor AO to PE2, and gas sensor AO through a 10k and 20k divider to PE1. The OLED and light sensor run from the LaunchPad's 3.3 V pin; everything else runs from the external 5 V supply, with a common ground."></svg>
+      <svg class="dia" id="xw" viewBox="0 0 1180 770" role="img" aria-label="Extras wiring: servo signal to PB4, motion sensor OUT to PA5, buzzer driver input to PA6, OLED SCL to PB2 and SDA to PB3, light sensor AO to PE2, and gas sensor AO through a 10k and 20k divider to PE1. The OLED and light sensor run from the LaunchPad's 3.3 V pin; everything else runs from the external 5 V supply, with a common ground."></svg>
     </div>
     <div class="chips" id="xchips"></div>
     <figcaption>Yellow pins are used here; blue pins belong to the required parts or the ESP32. Pin order differs between sellers, so follow the names printed on your module, not the positions in the drawing.</figcaption>
@@ -105,7 +105,7 @@ code{overflow-wrap:anywhere;font-family:"IBM Plex Mono",ui-monospace,monospace;f
       <ul>
         <li><b>The OLED and light sensor take 3.3 V, not 5 V.</b> On 5 V they would put more than 3.3 V on the LaunchPad's pins.</li>
         <li><b>The gas sensor needs its two resistors.</b> Its AO pin can reach 5 V; 10k and 20k bring that down to 3.3 V.</li>
-        <li><b>The buzzer must be a high-level-trigger module.</b> The firmware sets PA6 high to sound it. A low-level-trigger module would sound all the time.</li>
+        <li><b>The buzzer never goes straight on PA6.</b> It draws about 55 mA and a LaunchPad pin gives 8 mA at most. The 2N2222 transistor on the power board switches it.</li>
       </ul>
     </div>
     <div class="card">
@@ -113,8 +113,44 @@ code{overflow-wrap:anywhere;font-family:"IBM Plex Mono",ui-monospace,monospace;f
       <ul>
         <li>Light sensor: set <code>FEATURE_LIGHT 1</code> and flash. If the reading falls in brighter light, set <code>LIGHT_INVERT 1</code>.</li>
         <li>Gas sensor: set <code>FEATURE_GAS 1</code> and flash. It needs about a minute to warm up.</li>
-        <li>Servo: keep the 470 µF capacitor close to it, with its striped leg on GND. Without it the servo can reset the other modules as it starts.</li>
-        <li>The RGB LED, SW1 and SW2 are on the LaunchPad and need no wiring.</li>
+        <li>Motion sensor: mount it as far from the ESP32 as the panel allows. Wi-Fi close by can set it off. Give it a minute to settle after power-up.</li>
+        <li>Servo: keep the 470 µF capacitor on the same power board, with its striped leg on GND. Without it the servo can reset the other modules as it starts.</li>
+        <li>The RGB LED, SW1 and SW2 are on the LaunchPad and need no wiring. Printed pins reach the buttons through the hub's lid: drop them into their tubes from the inside, wide end last.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="board">
+  <h2>Power board</h2>
+  <p>One 5 × 7 cm perfboard shares out 5 V, 3.3 V and ground, and carries the buzzer, its transistor and the gas sensor's resistors. You look at it from the parts side, with the edge nearest the vents at the top. The coloured lines are the wires underneath.</p>
+  <figure>
+    <div class="sheet">
+      <svg class="dia" id="pb" viewBox="0 0 1180 740" role="img" aria-label="Power board layout, hole by hole, next to the circuit of the buzzer driver and the gas sensor divider. Every hole used is also listed in the table below."></svg>
+    </div>
+    <div class="chips" id="pbchips"></div>
+    <figcaption>Holes are named by column letter and row number. Leave columns A and R empty: the board rests on them in the printed box.</figcaption>
+  </figure>
+  <table class="stack" style="margin-top:20px">
+    <thead><tr><th>Part</th><th>Holes</th><th>Note</th></tr></thead>
+    <tbody id="pbparts"></tbody>
+  </table>
+  <div class="cols" style="margin-top:20px">
+    <div class="card warn">
+      <h3>Before it meets the LaunchPad</h3>
+      <ul>
+        <li><b>Check the transistor's legs.</b> With the flat side facing you, a PN2222A reads E, B, C from left to right, as drawn here. A P2N2222A reads C, B, E: turn that one round, keeping the base in the middle hole.</li>
+        <li>With nothing plugged in, use the multimeter's beeper between 5 V and GND, 5 V and 3.3 V, and 3.3 V and GND. None may beep steadily.</li>
+        <li>Connect only the 5 V supply and measure: 5 V on the 5 V pins, 0 V on the 3.3 V, PA4 and PE1 pins.</li>
+        <li>Touch the PA6 pin to a 5 V pin with a jumper wire: the buzzer should sound.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>The ESP32's board</h3>
+      <ul>
+        <li>Solder two rows of female header to a second perfboard, spaced to fit your ESP32, so it can be unplugged.</li>
+        <li>Point its USB connector at the box's top opening.</li>
+        <li>Solder a 4-pin male header beside it and wire those pins to TX2, RX2, GND and VIN. Label them.</li>
       </ul>
     </div>
   </div>
@@ -128,7 +164,7 @@ code{overflow-wrap:anywhere;font-family:"IBM Plex Mono",ui-monospace,monospace;f
       <svg class="dia" id="ew" viewBox="0 0 1180 730" role="img" aria-label="ESP32 wiring: TX2, GPIO17, to LaunchPad PE4; RX2, GPIO16, to PE5; GND to GND. VIN takes 5 V from the external supply when the ESP32 is not on its own USB cable."></svg>
     </div>
     <div class="chips" id="echips"></div>
-    <figcaption>Find the pins by the labels printed on your ESP32: their positions differ between boards. The dashed 5 V wire is only for running without a USB cable.</figcaption>
+    <figcaption>Find the pins by the labels printed on your ESP32: their positions differ between boards. The GND and 5 V wires go to the power board's rows, which the LaunchPad's GND also joins. The dashed 5 V wire is only for running without a USB cable.</figcaption>
   </figure>
   <table class="stack" style="margin-top:20px">
     <thead><tr><th>ESP32 DevKit</th><th>ESP32-S3-DevKitC-1</th><th>LaunchPad</th><th>Header</th><th>Note</th></tr></thead>
@@ -168,7 +204,8 @@ code{overflow-wrap:anywhere;font-family:"IBM Plex Mono",ui-monospace,monospace;f
         <li>Unplug the mains lead. Do all mains wiring with it unplugged, and test with the cover on.</li>
         <li>Use a relay module whose contacts are rated 10 A 250 VAC (SRD-05VDC-SL-C is).</li>
         <li>Cover the relay screw terminals; on the panel, keep mains wires in their own channel, away from the LaunchPad.</li>
-        <li>Put a 2 A fuse in the live feed and earth the socket if the panel has metal parts.</li>
+        <li>Put the 2 A fuse in the live feed, before everything else, and connect the socket's earth. The fuse limits the panel to about 440 W, so plug in a lamp or a charger, not a heater.</li>
+        <li>Use a plain lamp holder. One with its own motion sensor decides for itself when the lamp is lit, so the app could not be trusted to switch it.</li>
         <li>Ask the lab supervisor to check the mains side before the first power-up.</li>
       </ul>
     </div>
@@ -183,6 +220,15 @@ code{overflow-wrap:anywhere;font-family:"IBM Plex Mono",ui-monospace,monospace;f
   </div>
 </section>
 
+<section class="band">
+  <h2>220 V joints</h2>
+  <p>Every joint is a lever connector inside the closed junction box, and the fuse holder sits in there too. If your wire comes in one colour, wrap every end with tape in the colour listed; earth must be green-yellow. Strip 11 mm, push the copper fully in, close the lever, then pull each wire to test it.</p>
+  <table class="stack">
+    <thead><tr><th>Connector</th><th>Wires in it</th><th>Colour</th></tr></thead>
+    <tbody id="joints"></tbody>
+  </table>
+</section>
+
 <section class="band" id="power">
   <h2>Power and the relay module</h2>
   <div class="cols">
@@ -190,7 +236,9 @@ code{overflow-wrap:anywhere;font-family:"IBM Plex Mono",ui-monospace,monospace;f
       <h3>Power and ground</h3>
       <ul>
         <li>The 5 V supply feeds the relay module, the HC-05, the LM35 and the 5 V extras. 1 A covers the required parts.</li>
-        <li>Use a 3 A supply with all the extras. Typical peaks: servo 700 mA, ESP32 500 mA, gas sensor 160 mA, both relays 150 mA, the rest under 100 mA; about 1.6 A in all.</li>
+        <li>Read the current on your supply's label. Typical peaks: servo 700 mA, ESP32 500 mA, gas sensor 160 mA, both relays 150 mA, the rest under 100 mA; about 1.6 A in all.</li>
+        <li><b>2 A or more</b> runs everything. <b>Less than 2 A:</b> run the ESP32 from its own USB cable and leave its 5 V wire off, which brings the peak to about 1.1 A. <b>Only 1 A:</b> leave the gas sensor off as well.</li>
+        <li>Check with a multimeter that the barrel plug's centre is positive before connecting the power board.</li>
         <li>Connect the supply's GND to a LaunchPad GND pin (J2 pin 1 or J3 pin 2). Without it nothing reads correctly.</li>
         <li>Do not connect the 5 V supply to the LaunchPad's VBUS pin while USB is plugged in.</li>
         <li>PB0 and PB1 tolerate 3.3 V only. The usual HC-05 board (ZS-040) has 3.3 V logic on TXD, so it connects directly.</li>
@@ -207,6 +255,15 @@ code{overflow-wrap:anywhere;font-family:"IBM Plex Mono",ui-monospace,monospace;f
       </ul>
     </div>
   </div>
+</section>
+
+<section class="band" id="cables">
+  <h2>Cable list</h2>
+  <p>Everything that leaves a board, in the order to connect it. Jumper wires are female to female, 30 cm. Where a module sits further away, cut a jumper in half and solder 22 AWG wire between the halves, with heat-shrink over each joint.</p>
+  <table class="stack">
+    <thead><tr><th>Module</th><th>Wires</th><th>To the power board</th><th>To the LaunchPad</th></tr></thead>
+    <tbody id="cablerows"></tbody>
+  </table>
 </section>
 
 <script>
@@ -325,24 +382,24 @@ function extrasWiring(){
                   {J1:['PB0','PB1','PE4','PE5'],J3:['PE3'],J2:['PA4','PA3','PA2']},false);
   s+=mod(X,{id:'servo',x:50,y:112,w:180,h:90,side:'r',fill:'#2b5fb3',title:'SG90 servo',sub:['door latch'],pins:[['signal',140],['V+',162],['GND',184]]});
   s+=mod(X,{id:'pir',x:50,y:240,w:180,h:92,side:'r',fill:'#1e7b3c',title:'HC-SR501',sub:['motion sensor'],pins:[['VCC',270],['OUT',292],['GND',314]]});
-  s+=mod(X,{id:'buz',x:50,y:370,w:180,h:92,side:'r',fill:'#343a40',title:'Active buzzer',sub:['high-level trigger'],pins:[['VCC',400],['I/O',422],['GND',444]]});
-  s+=mod(X,{id:'cap',x:50,y:490,w:180,h:56,side:'r',fill:'#495057',title:'470 µF',sub:['near the servo'],pins:[['+',508],['−',530]]});
-  s+=mod(X,{id:'psu',x:50,y:574,w:180,h:72,side:'r',fill:'#212529',title:'5 V DC, 3 A',sub:['external supply'],pins:[['+',598],['−',622]]});
+  s+=mod(X,{id:'buz',x:50,y:370,w:180,h:92,side:'r',fill:'#343a40',title:'Buzzer',sub:['with its transistor,','on the power board'],pins:[['5 V',400],['PA6',422],['GND',444]]});
+  s+=mod(X,{id:'cap',x:50,y:490,w:180,h:56,side:'r',fill:'#495057',title:'470 µF',sub:['on the power board'],pins:[['+',508],['−',530]]});
+  s+=mod(X,{id:'psu',x:50,y:574,w:180,h:72,side:'r',fill:'#212529',title:'5 V DC supply',sub:['2 A or more'],pins:[['+',598],['−',622]]});
   s+=mod(X,{id:'oled',x:930,y:130,w:190,h:130,side:'l',fill:'#14365c',title:'0.96" OLED',sub:['SSD1306, I²C'],pins:[['GND',170],['VCC',192],['SCL',214],['SDA',236]]});
   s+=mod(X,{id:'ldr',x:930,y:322,w:190,h:116,side:'l',fill:'#1971c2',title:'Light sensor',sub:['LDR module'],pins:[['VCC',350],['GND',372],['DO',394],['AO',416]]});
   s+=mod(X,{id:'mq',x:930,y:490,w:190,h:116,side:'l',fill:'#7a3e12',title:'MQ-2 gas sensor',sub:['warms up in use'],pins:[['VCC',520],['GND',542],['DO',564],['AO',586]]});
   const V=280,G=300,G2=860,V33=886,V2=908;          // rails
   const [n1x,n1y]=[442,660];                        // divider midpoint
   XNETS=[
-   {id:'x5v',label:'+5 V supply',c:'--v5',segs:[[[V,112],[V,738],[V2,738],[V2,520],X.mq.VCC],...[X.servo['V+'],X.pir.VCC,X.buz.VCC,X.cap['+'],X.psu['+']].map(p=>[p,[V,p[1]]])],
-     dots:[X.servo['V+'],X.pir.VCC,X.buz.VCC,X.cap['+'],X.psu['+']].map(p=>[V,p[1]])},
+   {id:'x5v',label:'+5 V supply',c:'--v5',segs:[[[V,112],[V,738],[V2,738],[V2,520],X.mq.VCC],...[X.servo['V+'],X.pir.VCC,X.buz['5 V'],X.cap['+'],X.psu['+']].map(p=>[p,[V,p[1]]])],
+     dots:[X.servo['V+'],X.pir.VCC,X.buz['5 V'],X.cap['+'],X.psu['+']].map(p=>[V,p[1]])},
    {id:'xgnd',label:'Common GND',c:'--gnd',segs:[[[G,112],[G,716],[G2,716],[G2,170],X.oled.GND],[lp('J2:GND'),[G2,lp('J2:GND')[1]]],
        ...[X.servo.GND,X.pir.GND,X.buz.GND,X.cap['−'],X.psu['−']].map(p=>[p,[G,p[1]]]),...[X.ldr.GND,X.mq.GND].map(p=>[p,[G2,p[1]]]),[[n1x,n1y],[n1x,716]]],
      dots:[...[X.servo.GND,X.pir.GND,X.buz.GND,X.cap['−'],X.psu['−']].map(p=>[G,p[1]]),[G2,200],[G2,372],[G2,542],[n1x,716]]},
    {id:'x3v3',label:'LaunchPad 3.3 V',c:'--w-rx',segs:[[lp('3V3'),[352,200],[352,34],[V33,34],[V33,350],X.ldr.VCC],[X.oled.VCC,[V33,192]]],dots:[[V33,192]]},
    {id:'xservo',label:'Servo → PB4',c:'--w-x',pts:[X.servo.signal,[340,140],[340,380],lp('PB4')]},
    {id:'xpir',label:'Motion → PA5',c:'--w-door',pts:[X.pir.OUT,[322,292],[322,410],lp('PA5')]},
-   {id:'xbuz',label:'Buzzer ← PA6',c:'--w-lamp',pts:[X.buz['I/O'],[331,422],[331,440],lp('PA6')]},
+   {id:'xbuz',label:'Buzzer ← PA6',c:'--w-lamp',pts:[X.buz['PA6'],[331,422],[331,440],lp('PA6')]},
    {id:'xscl',label:'OLED SCL ← PB2',c:'--w-tx',pts:[lp('PB2'),[800,230],[800,214],X.oled.SCL]},
    {id:'xsda',label:'OLED SDA ↔ PB3',c:'--w-plug',pts:[lp('PB3'),[712,260],[712,130],[828,130],[828,236],X.oled.SDA]},
    {id:'xldr',label:'Light AO → PE2',c:'--w-lm',pts:[X.ldr.AO,[822,416],[822,632],[456,632],[456,410],lp('PE2')]},
@@ -362,7 +419,7 @@ function espWiring(){
   s+=mod(E,{id:'esp',x:50,y:142,w:180,h:400,side:'r',fill:'#26292e',title:'ESP32 DevKit',sub:['runs Hearth Bridge','','Wi-Fi: Apple Home','Bluetooth: Hearth app'],
     pins:[['TX2 (GPIO17)',320],['RX2 (GPIO16)',350],['GND',450],['VIN (5V)',480]]});
   s+=`<rect x="114" y="532" width="52" height="24" rx="4" fill="#c9ccd1" stroke="#8d939b"/><text x="140" y="574" class="sub" text-anchor="middle">USB (to flash or power it)</text>`;
-  s+=mod(E,{id:'psu',x:930,y:560,w:190,h:84,side:'l',fill:'#212529',title:'5 V DC, 3 A',sub:['external supply'],pins:[['+',590],['−',620]]});
+  s+=mod(E,{id:'psu',x:930,y:560,w:190,h:84,side:'l',fill:'#212529',title:'5 V DC supply',sub:['2 A or more'],pins:[['+',590],['−',620]]});
   s+=`<rect x="930" y="130" width="212" height="150" rx="8" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="7 6"/>
     <text x="946" y="158" font-size="14" font-weight="600" fill="var(--ink)">Or an HM-10 instead</text>
     ${[['TXD → PE4',186],['RXD ← PE5',208],['VCC → 5 V supply',230],['GND → GND',252]].map(([t,y])=>`<text x="946" y="${y}" class="pin" fill="var(--ink)">${t}</text>`).join('')}`;
@@ -373,6 +430,52 @@ function espWiring(){
    {id:'etx',label:'TX2 → PE4',c:'--w-tx',pts:[E.esp['TX2 (GPIO17)'],lp('PE4')]},
    {id:'erx',label:'RX2 ← PE5',c:'--w-rx',pts:[E.esp['RX2 (GPIO16)'],lp('PE5')]}];
   return s+ENETS.map(netSvg).join('');
+}
+
+/* ---------- power board: the same data draws the picture and fills the table ---------- */
+const PB={"pins":{"5V":["C18","D18","E18","F18","G18","H18","I18","J18"],"GND":["C14","D14","E14","F14","G14","H14","I14","J14","K14","L14","M14","N14","O14"],"3V3":["M18","N18","O18"],"PA4":["B20"],"PA6":["D11"],"AO":["K2"],"PE1":["Q2"]},"parts":[["T1","5 V in",{"N22":"5V","P22":"GND"}],["T2","door switch",{"D22":"GND","F22":"PA4"}],["C1","470 µF",{"I22":"5V","K22":"GND"}],["BZ","buzzer",{"H8":"5V","J9":"COL"}],["Q1","2N2222",{"H12":"GND","I12":"BASE","J12":"COL"}],["R1","1k",{"E11":"PA6","I11":"BASE"}],["R2","10k",{"L2":"AO","P2":"PE1"}],["R3","10k",{"P4":"PE1","P8":"MID"}],["R4","10k",{"O8":"MID","O12":"GND"}]],"wires":[["5V",["C18","J18"]],["5V",["J18","J20","N20","N22"]],["5V",["I22","I20","J20"]],["5V",["C18","B18","B6","H6","H8"]],["GND",["C14","P14","P24","D24","D22"]],["GND",["K22","K24"]],["GND",["H12","H14"]],["GND",["O12","O14"]],["3V3",["M18","O18"]],["PA4",["F22","F20","B20"]],["PA6",["D11","E11"]],["BASE",["I11","I12"]],["COL",["J9","J12"]],["AO",["K2","L2"]],["PE1",["P4","P2","Q2"]],["MID",["P8","O8"]]]};
+const PBC={'5V':['--v5','5 V'],GND:['--gnd','Ground'],'3V3':['--w-rx','3.3 V'],PA6:['--w-lamp','PA6 → 1 kΩ'],BASE:['--w-x','1 kΩ → base'],COL:['--w-lm','Collector → buzzer −'],PA4:['--w-door','Door switch → PA4'],AO:['--live','Gas AO → 10 kΩ'],PE1:['--w-tx','Divider → PE1'],MID:['--w-plug','Between the two lower 10 kΩ']};
+function powerBoard(){
+  const S=25,OX=86,OY=78,at=h=>[OX+(h.charCodeAt(0)-65)*S,OY+(+h.slice(1)-1)*S];
+  let s=CSS+`<style>.ink{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.lab{font-size:14px;fill:var(--ink)}</style>
+    <rect x="${OX-34}" y="${OY-34}" width="${17*S+68}" height="${23*S+68}" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>`;
+  for(let c=0;c<18;c++){const L=String.fromCharCode(65+c);s+=`<text x="${OX+c*S}" y="${OY-18}" class="sub" text-anchor="middle">${L}</text>`;
+    for(let r=1;r<25;r++){const [x,y]=at(L+r);s+=`<circle cx="${x}" cy="${y}" r="3" fill="var(--line)"/>`}}
+  for(let r=1;r<25;r++)s+=`<text x="${OX-18}" y="${OY+(r-1)*S+4}" class="sub" text-anchor="middle">${r}</text>`;
+  s+=Object.entries(PBC).map(([id,[c]])=>netSvg({id:'pb'+id,c,segs:PB.wires.filter(w=>w[0]===id).map(w=>w[1].map(at))})).join('');
+  /* bodies */
+  const body=(x,y,w,h,f,rx=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" fill-opacity=".86"/>`;
+  const t=(x,y,v,o='')=>`<text x="${x}" y="${y}" fill="#fff" font-size="12" font-weight="600" text-anchor="middle" ${o}>${v}</text>`;
+  const [bx,by]=[(at('H8')[0]+at('J9')[0])/2,(at('H8')[1]+at('J9')[1])/2];
+  s+=`<circle cx="${bx}" cy="${by}" r="57" fill="#2b2b2e" fill-opacity=".86"/>`+t(bx,by-26,'buzzer')+t(at('H8')[0]-13,at('H8')[1]+5,'+')+t(at('J9')[0]+13,at('J9')[1]+5,'−');
+  const tb=(a,b,v,l,m)=>{const [x1,y]=at(a),[x2]=at(b);return body(x1-25,y-38,x2-x1+50,74,'#1e7b3c')+t((x1+x2)/2,y-20,v)+t(x1,y+25,l)+t(x2,y+25,m)};
+  s+=tb('N22','P22','5 V in','+','−')+tb('D22','F22','door','GND','PA4');
+  const [cx,cy]=at('J22');s+=`<circle cx="${cx}" cy="${cy}" r="47" fill="#343a40" fill-opacity=".86"/>`+t(cx,cy-18,'470 µF')+t(cx-25,cy+22,'+')+t(cx+25,cy+22,'−');
+  const [qx,qy]=at('I12');s+=`<path d="M${qx-36} ${qy+14} h72 a36 34 0 0 0 -72 0z" fill="#111" fill-opacity=".86"/>`;
+  const res=(a,b,v)=>{const [x1,y1]=at(a),[x2,y2]=at(b);const mx=(x1+x2)/2,my=(y1+y2)/2;return x1===x2?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="ink"/>`+body(mx-11,my-32,22,64,'#b58a5a',9)+t(mx,my+4,v,`transform="rotate(-90 ${mx} ${my})"`):`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="ink"/>`+body(mx-32,my-11,64,22,'#b58a5a',9)+t(mx,my+4,v)};
+  s+=res('E11','I11','1k')+res('L2','P2','10k')+res('P4','P8','10k')+res('O8','O12','10k');
+  for(const [,,pp] of PB.parts)for(const h of Object.keys(pp)){const [x,y]=at(h);s+=`<circle cx="${x}" cy="${y}" r="5" fill="#ffd43b" stroke="#111" stroke-width="1.2"/>`}
+  for(const ps of Object.values(PB.pins))for(const h of ps){const [x,y]=at(h);s+=`<rect x="${x-8}" y="${y-8}" width="16" height="16" rx="2" fill="#1b1b1b"/><rect x="${x-3.5}" y="${y-3.5}" width="7" height="7" fill="#d4af37"/>`}
+  const tag=(h,dx,dy,v,a='middle')=>{const [x,y]=at(h);return `<text x="${x+dx}" y="${y+dy}" font-size="13" font-weight="600" fill="var(--ink)" stroke="var(--panel)" stroke-width="4" paint-order="stroke" text-anchor="${a}">${v}</text>`};
+  s+=tag('F18',12,-13,'5 V × 8')+tag('I14',0,25,'GND × 13')+tag('N18',0,-13,'3.3 V × 3')+tag('D11',-2,-14,'PA6')+tag('B20',-2,25,'PA4')+tag('K2',0,-13,'gas AO')+tag('Q2',4,25,'PE1')+tag('H12',-16,10,'E','end')+tag('J12',16,10,'C','start');
+  s+=`<text x="${OX+8.5*S}" y="${OY+24*S+26}" class="sub" text-anchor="middle">edge nearest the display and the barrel jack</text>`;
+  /* circuits */
+  const C=640;
+  s+=`<text x="${C}" y="62" font-size="18" font-weight="600" fill="var(--ink)">Buzzer driver</text>
+    <text x="${C+300}" y="100" class="lab" text-anchor="middle">5 V</text><path class="ink" style="stroke:var(--v5)" d="M${C+300} 108 V132"/>
+    <rect x="${C+262}" y="132" width="76" height="46" rx="8" fill="#2b2b2e"/><text x="${C+300}" y="160" fill="#fff" font-size="13" text-anchor="middle">buzzer</text><text x="${C+350}" y="142" class="lab">+</text><text x="${C+350}" y="178" class="lab">−</text>
+    <path class="ink" style="stroke:var(--w-lm)" d="M${C+300} 178 V214 L${C+270} 232"/><path class="ink" d="M${C+270} 222 V276" style="stroke-width:5"/>
+    <path class="ink" d="M${C+270} 266 L${C+300} 286"/><path d="M${C+300} 286 l-14 -2 l7 -10 z" fill="var(--ink)"/><path class="ink" style="stroke:var(--gnd)" d="M${C+300} 286 V320 M${C+284} 320 h32 M${C+290} 327 h20 M${C+296} 334 h8"/>
+    <text x="${C+330}" y="255" class="lab">2N2222</text><text x="${C+308}" y="212" class="sub">C</text><text x="${C+254}" y="242" class="sub">B</text><text x="${C+308}" y="304" class="sub">E</text>
+    <text x="${C}" y="254" class="lab">PA6</text><path class="ink" style="stroke:var(--w-lamp)" d="M${C+36} 249 H${C+100}"/><rect x="${C+100}" y="238" width="62" height="22" rx="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${C+131}" y="254" class="lab" text-anchor="middle">1 kΩ</text><path class="ink" style="stroke:var(--w-x)" d="M${C+162} 249 H${C+268}"/>
+    <text x="${C}" y="366" class="lab">PA6 high → transistor on → buzzer sounds. The pin supplies under 3 mA.</text>`;
+  s+=`<text x="${C}" y="432" font-size="18" font-weight="600" fill="var(--ink)">Gas sensor divider</text>
+    <text x="${C}" y="484" class="lab">MQ-2 AO</text><path class="ink" style="stroke:var(--live)" d="M${C+66} 479 H${C+120}"/><rect x="${C+120}" y="468" width="66" height="22" rx="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${C+153}" y="484" class="lab" text-anchor="middle">10 kΩ</text>
+    <path class="ink" style="stroke:var(--w-tx)" d="M${C+186} 479 H${C+340} M${C+250} 479 V506"/><circle cx="${C+250}" cy="479" r="5" fill="var(--w-tx)"/><text x="${C+350}" y="484" class="lab">PE1 (3.3 V at most)</text>
+    <rect x="${C+239}" y="506" width="22" height="52" rx="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${C+272}" y="537" class="lab">10 kΩ</text><path class="ink" style="stroke:var(--w-plug)" d="M${C+250} 558 V576"/><rect x="${C+239}" y="576" width="22" height="52" rx="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${C+272}" y="607" class="lab">10 kΩ</text>
+    <path class="ink" style="stroke:var(--gnd)" d="M${C+250} 628 V650 M${C+234} 650 h32 M${C+240} 657 h20 M${C+246} 664 h8"/>
+    <text x="${C+340}" y="572" class="lab">two in series = 20 kΩ</text>`;
+  return s;
 }
 
 function mains(){
@@ -391,7 +494,7 @@ function mains(){
       <polyline points="460,260 560,260 560,170" class="m" stroke="var(--sw)"/><circle cx="560" cy="170" r="5.5" fill="var(--sw)"/>
       <polyline points="560,170 640,170 640,220" class="m" stroke="var(--sw)"/>
       <circle cx="640" cy="250" r="30" fill="#fff3bf" stroke="#e0a800" stroke-width="3"/><path d="M626 250 q7 -14 14 0 q7 14 14 0" fill="none" stroke="#c48a00" stroke-width="2"/>
-      <text x="680" y="246" class="t">lamp</text><text x="680" y="266" class="s">(motion-sensor holder fits here)</text>
+      <text x="680" y="246" class="t">lamp</text><text x="680" y="266" class="s">(plain E27 holder)</text>
       <polyline points="640,280 640,380" class="m" stroke="var(--neu)"/><circle cx="640" cy="380" r="5.5" fill="var(--neu)"/><circle cx="300" cy="90" r="5.5" fill="var(--live)"/>
       <text x="300" y="320" class="s">switch OR relay closed → lamp on</text>`;
   /* plug branch */
@@ -426,6 +529,7 @@ function figure(svgId,chipsId,draw,nets){
 figure('lv','chips',wiring,()=>NETS);
 figure('xw','xchips',extrasWiring,()=>XNETS);
 figure('ew','echips',espWiring,()=>ENETS);
+figure('pb','pbchips',powerBoard,()=>Object.entries(PBC).map(([id,[c,label]])=>({id:'pb'+id,c,label})));
 
 /* tables */
 const CONN=[
@@ -445,15 +549,50 @@ const rows=(id,data,mono)=>document.getElementById(id).innerHTML=data.map(r=>`<t
 rows('extras',[
  ['SG90 servo (door latch)','signal (orange)','PB4',hdr('PB4'),'5 V supply','LOCK:1 / LOCK:0; refused while the door is open'],
  ['HC-SR501 motion sensor','OUT','PA5',hdr('PA5'),'5 V supply','sends MOTION:1 / MOTION:0'],
- ['Active buzzer, high-level trigger','I/O','PA6',hdr('PA6'),'5 V supply','2 Hz for the temperature alarm, 5 Hz for gas, a chirp on door change'],
+ ['Active buzzer, 5 V, with a 2N2222 and 1 kΩ','PA6 pin on the power board','PA6',hdr('PA6'),'5 V, on the power board','2 Hz for the temperature alarm, 5 Hz for gas, a chirp on door change'],
  ['0.96" OLED (SSD1306)','SCL','PB2',hdr('PB2'),'3.3 V, '+hdr('3V3'),'found automatically'],
  ['','SDA','PB3',hdr('PB3'),'',''],
  ['Light sensor, 4-pin LDR module','AO','PE2',hdr('PE2'),'3.3 V, '+hdr('3V3'),'LIGHT:0..100'],
  ['MQ-2 gas sensor','AO through 10k, then 20k to GND','PE1',hdr('PE1'),'5 V supply','GAS:0..100 and GASALARM']],[2]);
+const span=n=>{const p=PB.pins[n];return p.length>1?`${p[0]} to ${p.at(-1)}`:p[0]},legs=i=>Object.keys(PB.parts.find(p=>p[0]===i)[2]);
+rows('pbparts',[
+ ['Male pins, 5 V',span('5V'),'8 pins: relay, HC-05, LM35, servo, motion, gas, ESP32, one spare'],
+ ['Male pins, GND',span('GND'),'13 pins: the same seven, display, light sensor, LaunchPad, three spare'],
+ ['Male pins, 3.3 V',span('3V3'),'3 pins: in from the LaunchPad, out to the display and the light sensor. Never join this row to 5 V.'],
+ ['Single male pins',['PA6','PA4','AO','PE1'].map(n=>`${span(n)} ${n==='AO'?'gas AO':n}`).join(', '),'signals to and from the LaunchPad, and the gas sensor\'s AO'],
+ ['Screw terminal, 5 V in',`+ ${legs('T1')[0]}, − ${legs('T1')[1]}`,'two 22 AWG wires from the barrel jack'],
+ ['Screw terminal, door',legs('T2').join(', '),'the two door-switch wires, either way round'],
+ ['470 µF capacitor',`+ ${legs('C1')[0]}, − ${legs('C1')[1]}`,'the stripe marks −'],
+ ['Active buzzer',`+ ${legs('BZ')[0]}, − ${legs('BZ')[1]}`,'the long leg or the + mark is positive; bend the legs slightly to fit'],
+ ['2N2222 transistor',`E ${legs('Q1')[0]}, B ${legs('Q1')[1]}, C ${legs('Q1')[2]}`,'flat side towards the GND pins, if the legs read E, B, C'],
+ ['1 kΩ resistor',legs('R1').join(', '),'brown, black, red (or brown, black, black, brown)'],
+ ['10 kΩ resistor, top',legs('R2').join(', '),'brown, black, orange (or brown, black, black, red)'],
+ ['10 kΩ resistors, lower pair',`${legs('R3').join(', ')} and ${legs('R4').join(', ')}`,'in series, so they act as 20 kΩ']],[1]);
+rows('joints',[
+ ['Fuse, 3-way','mains lead live; one wire of the fuse holder','brown'],
+ ['Live, 5-way','the fuse holder\'s other wire; wall switch; relay K2 COM (lamp); relay K1 COM (plug)','brown'],
+ ['Switched lamp, 3-way','wall switch output; relay K2 NO; lamp holder centre contact','brown, marked with tape'],
+ ['Neutral, 3-way','mains lead; lamp holder screw shell; socket','blue'],
+ ['Earth, 3-way','mains lead; socket; metal panel parts, if any','green-yellow'],
+ ['No connector needed','relay K1 NO straight to the socket\'s live','brown, marked with tape']],[]);
+rows('cablerows',[
+ ['LaunchPad power','2 jumpers','GND and 3.3 V',`${hdr('J2:GND')} and ${hdr('3V3')}`],
+ ['Relay module','4 jumpers','VCC to 5 V, GND',`IN1 to PA3, IN2 to PA2`],
+ ['HC-05','4 jumpers','VCC to 5 V, GND','TXD to PB0, RXD to PB1'],
+ ['LM35','3 wires, with a 100 nF capacitor across the outer legs','+Vs to 5 V, GND','OUT to PE3'],
+ ['Door switch','its own 2 wires, then 1 jumper','both wires in the door terminal','PA4 pin to PA4'],
+ ['Display','4 jumpers','VCC to 3.3 V, GND','SCL to PB2, SDA to PB3'],
+ ['Light sensor','3 jumpers','VCC to 3.3 V, GND','AO to PE2'],
+ ['Gas sensor','4 jumpers','VCC to 5 V, GND, AO to the gas AO pin','PE1 pin to PE1'],
+ ['Motion sensor','3 wires','VCC to 5 V, GND','OUT to PA5'],
+ ['Servo','3 wires, through 3 male pins into its plug','red to 5 V, brown to GND','orange to PB4'],
+ ['Buzzer','1 jumper','already on the board','PA6 pin to PA6'],
+ ['ESP32 board','4 jumpers','VIN to 5 V (only without its USB cable), GND','TX2 to PE4, RX2 to PE5'],
+ ['5 V supply','2 wires from the barrel jack','+ and − in the 5 V terminal','—']],[]);
 rows('econn',[
  ['TX2 (GPIO17)','17, J1 pin 10','PE4 (U5Rx)',hdr('PE4'),'ESP32 to board, 3.3 V, straight in'],
  ['RX2 (GPIO16)','16, J1 pin 9','PE5 (U5Tx)',hdr('PE5'),'board to ESP32, 3.3 V, straight in'],
- ['GND','G, J1 pin 22','GND',hdr('J2:GND'),'required, even when the ESP32 has its own USB cable'],
+ ['GND','G, J1 pin 22','GND, through the power board','—','required, even when the ESP32 has its own USB cable'],
  ['VIN','5V, J1 pin 21','—','—','5 V from the supply, only when no USB cable is plugged in']],[2]);
 }
 </script>

@@ -38,22 +38,23 @@ li:has(:checked) .n b{text-decoration:line-through}li:has(:checked) label{opacit
 <body>
 <main>
   <h1>Hearth shopping list</h1>
-  <p class="mute">Everything to buy beyond the boards and modules the project already has. Quantities include a few spares. Screw sizes and counts come from the 3D-printed parts.</p>
+  <p class="mute">Everything to buy beyond the boards and modules the project already has, grouped by store. Prices are cart subtotals from 14 December 2026, before delivery. Screw sizes and counts come from the 3D-printed parts.</p>
   <div class="bar"><output id="count" aria-label="Items ticked"></output><button class="main" type="button" id="copy">Copy what's left</button><button type="button" id="clear">Untick all</button></div>
   <div id="lists"></div>
 
   <section class="note">
     <h2>Already in the project, so not listed</h2>
     <ul>
-      <li>EK-TM4C123GXL LaunchPad, ESP32 DevKit or ESP32-S3, HC-05, 2-channel 5 V relay module, LM35, magnetic door switch (MC-38 type).</li>
-      <li>A USB data cable for each board.</li>
+      <li>EK-TM4C123GXL LaunchPad, ESP32 DevKit or ESP32-S3, HC-05, 2-channel 5 V relay module, LM35, magnetic door switch (MC-38 type), 5 V supply.</li>
+      <li>Panel, wall switch, earthed socket and lamp.</li>
+      <li>A USB data cable for each board, PETG, solder, a multimeter, calipers, a wire stripper and 6 and 8 mm drill bits.</li>
     </ul>
   </section>
   <section class="note">
-    <h2>Wait for the measurements before buying</h2>
+    <h2>Check before ordering</h2>
     <ul>
-      <li><b>Panel screws.</b> 12 mm suits a wooden panel at least 10 mm thick. For a thin or acrylic panel, use M3 × 16 bolts with washers and nuts, in the same quantities.</li>
-      <li><b>Small module screws.</b> Hole sizes on the OLED, motion, light, gas and ESP32 boards vary, which is why the list has a mixed M2 / M2.5 / M3 kit.</li>
+      <li><b>Panel thickness.</b> M3 × 25 screws suit a panel up to 12 mm thick. A thicker one needs longer screws in the same quantities.</li>
+      <li><b>5 V supply.</b> The barrel jack fits a 5.5 × 2.1 mm plug. On the label, 2 A or more runs everything; with less, run the ESP32 from its USB cable.</li>
     </ul>
   </section>
 </main>
@@ -61,59 +62,52 @@ li:has(:checked) .n b{text-decoration:line-through}li:has(:checked) label{opacit
 {
 /* [id, quantity, name, spec, what it is for, optional?] */
 const LIST=[
- ['Extra components','',[
-  ['oled','1','0.96" OLED display','128×64, I²C, SSD1306, 4 pins','Status screen'],
-  ['servo','1','SG90 micro servo','with its horns and small screws','Door latch'],
+ ['Ampere Electronics','924.75 EGP. Most of the order.',[
+  ['oled','1','0.96" OLED display','128×64, I²C, 4 pins','Status screen'],
   ['pir','1','HC-SR501 motion sensor','3 pins','Motion'],
-  ['buzzer','1','Active buzzer module','3 pins, high-level trigger','Alarm sound. A low-level-trigger module would sound all the time.'],
-  ['buzzer2','1 set','If you only find low-level trigger','bare 5 V active buzzer, S8050 or 2N2222 transistor, 1 kΩ resistor','Does the same job as the module',1],
   ['ldr','1','LDR light sensor module','4 pins, including AO','Light level. The 3-pin type has no AO and won\'t work.'],
   ['mq2','1','MQ-2 gas sensor module','4 pins, including AO','Gas and smoke alarm'],
-  ['hm10','1','HM-10 Bluetooth LE module','or AT-09, JDY-08','Only a fallback: the ESP32 does this job',1]]],
- ['Power and small electronics','',[
-  ['psu','1','5 V DC supply, 3 A','5.5 × 2.1 mm barrel plug, centre positive','Feeds every module. 1 A is too small with the servo and ESP32.'],
-  ['jack','1','Barrel jack to screw terminals','5.5 × 2.1 mm, female','Connects the supply without cutting its cable'],
-  ['c470','2','470 µF capacitor','electrolytic, 16 V','Next to the servo; one spare'],
-  ['c100','5','100 nF capacitor','ceramic, marked 104','Steadies the LM35 reading; spares'],
-  ['r10k','10','10 kΩ resistor','¼ W','Gas sensor divider: one on top, two in series for the 20 kΩ']]],
- ['Headers, wires and connectors','One small soldered board shares out the power: 8 pins of 5 V, 13 of GND and 3 of 3.3 V.',[
-  ['perf','2','Perfboard, 5 × 7 cm','2.54 mm holes','Power board; one spare'],
-  ['male','3','Male pin header strip, 1 × 40','2.54 mm, straight','24 power pins, 3 for the servo plug, and modules that come without pins'],
-  ['female','2','Female header strip, 1 × 40','2.54 mm','Sockets for the ESP32 (2 × 15, or 2 × 22 for the S3) and the LM35 (1 × 3)'],
-  ['ff','2 packs','Jumper wires, female to female','40 per pack, 30 cm','LaunchPad and power board to the modules'],
-  ['mf','1 pack','Jumper wires, male to female','40 per pack, 30 cm','Testing on a breadboard, extending other jumpers'],
-  ['mm','1 pack','Jumper wires, male to male','40 per pack, 20 cm','Breadboard, and the servo plug while testing'],
-  ['term','3','2-pin screw terminal','5.08 mm, for a circuit board','5 V input, door switch; one spare'],
-  ['wire','2 m each','Stranded hook-up wire, 22 AWG','red, black and two other colours','Power board, LM35 and door switch leads'],
-  ['shrink','1 pack','Heat-shrink tubing','assorted, 2 to 6 mm','LM35 legs and wire joints'],
-  ['bread','1','Breadboard, 830 points','','Try each module before soldering',1]]],
- ['Screws and mounting','',[
-  ['m3x6','10','M3 × 6 self-tapping screw','pan head, for plastic','4 hold the relay module in its box'],
-  ['m3x10','10','M3 × 10 self-tapping screw','countersunk, for plastic','4 close the relay box lid'],
-  ['w12pan','40','3 × 12 mm wood screw','pan head','25 used: LaunchPad tray 4, relay box 2, HC-05 1, LM35 cap 2, door frame 4, six cable saddles 12'],
-  ['w12csk','25','3 × 12 mm wood screw','countersunk','16 used: 2 per 100 mm of cable channel, for 8 pieces'],
-  ['kit','1 kit','Nylon standoffs, screws and nuts','M2, M2.5 and M3 mixed','OLED, ESP32, motion, light, gas and buzzer modules'],
-  ['hinge','1','2 mm nail or steel rod','100 mm long','Door hinge pin. A piece of 1.75 mm filament also works.'],
-  ['ties','1 pack','Cable ties','2.5 × 100 mm','USB cable to the LaunchPad tray, wire bundles'],
-  ['tape','1 roll','Double-sided foam tape','','Door sensor and magnet']]],
- ['220 V side','Skip anything already on the panel. Have the lab supervisor check this side before it is powered.',[
-  ['fuseh','1','Inline fuse holder','5 × 20 mm, 250 V','In the live wire, before everything else'],
-  ['fuse','5','2 A fuse','5 × 20 mm, slow-blow, 250 V','One used, four spare'],
-  ['lead','1','Mains lead with moulded plug','3-core, 3 × 1 mm², 2 m, earthed','Feeds the panel'],
-  ['single','2 m each','Flexible mains wire, 1 mm²','brown, blue and green-yellow','Wiring between the relay box, switch, lamp and socket'],
-  ['w5','2','Lever connector, 5-way','221 type, up to 4 mm²','Live: the feed, wall switch and both relays'],
-  ['w3','5','Lever connector, 3-way','221 type, up to 4 mm²','Neutral, earth and switched lamp wire; two spare'],
-  ['jbox','1','Junction box with lid','about 100 × 100 × 50 mm','Covers the lever connectors'],
-  ['ferr','20','Bootlace ferrules, 1 mm²','insulated','Wire ends in the relay and switch screw terminals'],
-  ['clip','4','Cable clamps','to fit the mains lead, about 8 mm','Stop the lead being pulled out'],
-  ['lamp','1 set','Lamp holder, LED bulb, wall switch, earthed socket','220 V','Only if the panel doesn\'t have them',1]]],
- ['Printing and tools','Skip what you already own.',[
-  ['petg','1 spool','PETG filament','1.75 mm, 1 kg','All the printed parts, with plenty left for reprints'],
-  ['cal','1','Digital calipers','150 mm','Measuring every module for the 3D parts'],
-  ['meter','1','Multimeter','with a continuity beeper','Checking 5 V, 3.3 V and GND before plugging modules in'],
-  ['iron','1 set','Soldering iron, solder and flux','','Power board and pin headers'],
-  ['strip','1 set','Wire stripper and ferrule crimper','','Mains and low-voltage wires'],
-  ['bit','1','7 mm drill bit','','Wire hole in the panel under the LM35 cap']]]];
+  ['q1','2','2N2222 transistor','TO-92','Switches the buzzer; one spare'],
+  ['r1k','10','1 kΩ resistor','¼ W','Transistor base; one used'],
+  ['r10k','10','10 kΩ resistor','¼ W','Gas sensor divider; three used'],
+  ['c470','2','470 µF capacitor','electrolytic, 25 V','Steadies 5 V when the servo moves; one spare'],
+  ['jack','1','Barrel jack to screw terminals','5.5 × 2.1 mm, female','Connects the 5 V supply without cutting its cable'],
+  ['term','3','2-pin screw terminal','5 mm pitch, for a circuit board','5 V input and door switch; one spare'],
+  ['male','3','Male pin header strip, 1 × 40','2.54 mm, straight','Power board, ESP32 board, servo plug, modules without pins'],
+  ['ff','8 packs','Jumper wires, female to female','10 per pack, 30 cm','Every module; about 40 used'],
+  ['mf','4 packs','Jumper wires, male to female','10 per pack, 30 cm','Making other jumpers longer'],
+  ['mm','4 packs','Jumper wires, male to male','10 per pack, 20 cm','Only useful with a breadboard',1],
+  ['wire','8 m','Hook-up wire, 22 AWG','','Power board, LM35 and motion sensor leads'],
+  ['shrink','4 × 1 m','Heat-shrink tubing','2, 3, 4 and 6 mm','Wire joints and LM35 legs'],
+  ['m3x25','4 packs','M3 × 25 pan head screw','10 per pack','32 used, through the panel'],
+  ['nut','4 packs','M3 nut','10 per pack','Behind the panel'],
+  ['washer','4 packs','M3 flat washer','10 per pack','Behind the panel, under the nuts'],
+  ['m3x10','2 packs','M3 × 10 pan head screw','10 per pack','10 used: the hub and relay box lids'],
+  ['m3x6','2 packs','M3 × 6 pan head screw','10 per pack','14 used: the tabs that hold the boards'],
+  ['bit3','2','3.0 mm drill bit','','Panel holes for M3. Drill straight, using each printed part as the template.'],
+  ['ties','1 pack','Cable ties','100 mm, 100 per pack','HC-05, barrel jack, cable channels'],
+  ['fuseh','1','Inline fuse holder','5 × 20 mm','In the live wire, before everything else'],
+  ['fuse','5','2 A fuse','5 × 20 mm, 250 V','One used, four spare'],
+  ['lead','1','Mains lead with moulded plug','3-core, IEC C13 end','Feeds the panel. Cut the C13 end off.'],
+  ['single','6 m','Mains wire, 1 mm²','2 m each of brown, blue and green-yellow','The shop lists no colours, so ask for them in the order note. Between the junction box, relay box, switch, lamp and socket'],
+  ['w5','2','Lever connector, 5-way','','Live; one spare'],
+  ['w3','5','Lever connector, 3-way','','Fuse, neutral, earth and switched lamp wire; one spare']]],
+ ['Micro Ohm Electronics','265.50 EGP.',[
+  ['buzzer','1','Active buzzer, 5 V','12 × 9.5 mm, 2 legs','Alarm sound'],
+  ['c100','5','100 nF capacitor','ceramic','Steadies the LM35 reading; four spare'],
+  ['female','2','Female header strip, 1 × 40','2.54 mm','Socket for the ESP32'],
+  ['perf','3','Perfboard, 5 × 7 cm','2.54 mm holes','Power board and ESP32 board; one spare'],
+  ['jbox','1','Junction box with lid','100 × 100 × 50 mm','Covers the 220 V joints'],
+  ['pump','1','Desoldering pump','CJ-101','Removing solder'],
+  ['wick','1','Desoldering wick','','Removing solder']]],
+ ['RAM Electronics','2,534 EGP.',[
+  ['servo','1','SG90 micro servo','with its horns and small screws','Door latch'],
+  ['tape','2','Double-sided foam pad','25 × 25 mm','Door sensor and magnet'],
+  ['iron','1','936D soldering station','60 W, 200 to 480 °C','All the soldering'],
+  ['tips','3','ATTEN T900 tips','2C, 1.6K and I','Bevel for most joints, knife for rows of pins, needle for tight spots']]],
+ ['Electrical shop','None of the electronics stores sells these.',[
+  ['holder','1','Plain E27 lamp holder','220 V, no motion sensor','So that the app and the wall switch alone control the lamp'],
+  ['bit35','1','3.5 mm drill bit','for metal and wood','Gives the M3 screws some room if a hole is slightly off',1]]]];
 
 const KEY='hearth-shopping-ticks';
 let ticks={};

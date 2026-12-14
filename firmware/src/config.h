@@ -54,7 +54,7 @@
  * after it sends EXT:1, so a course test tool on the HC-05 sees only the spec messages.
  */
 #define FEATURE_PIR        1   /* HC-SR501 OUT -> PA5, sends MOTION:1 / MOTION:0 (pull-down: safe unwired) */
-#define FEATURE_BUZZER     1   /* active buzzer module IN -> PA6: 2 Hz while ALARM:1, fast for gas */
+#define FEATURE_BUZZER     1   /* active buzzer, through a 2N2222 -> PA6 high sounds it: 2 Hz while ALARM:1, fast for gas */
 #define BUZZER_DOOR_CHIME  1   /* short beep on every door change */
 #define FEATURE_ONBOARD_IO 1   /* RGB LED shows state; SW1 toggles lamp, SW2 toggles plug */
 #define FEATURE_EEPROM     1   /* remember the temperature limit across resets */
