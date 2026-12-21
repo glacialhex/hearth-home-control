@@ -25,9 +25,9 @@
  *   RELAY_ACTIVE_LOW 1 -> pins are open-drain: ON = drive low, OFF = let go (module pulls IN up).
  *                         This is the only way a 3.3 V pin can switch a 5 V low-trigger module OFF.
  *   RELAY_ACTIVE_LOW 0 -> pins are push-pull: ON = 3.3 V high (for "high-level trigger" modules).
- * If a relay clicks ON when the app says OFF, flip this value.
+ * If a relay clicks ON when the app says OFF, or never clicks at all, flip this value.
  */
-#define RELAY_ACTIVE_LOW 1
+#define RELAY_ACTIVE_LOW 0   /* our build: an NPN transistor drives each relay coil, so HIGH = on */
 
 /* ---------------------------------------------------------------- Door switch (PA4)
  * PA4 has the internal pull-up on, the other switch wire goes to GND.
@@ -71,17 +71,17 @@
  * LOCK:1 is refused (ERR) while the door is open. The board starts unlocked.            */
 #define FEATURE_SERVO      1
 #define SERVO_UNLOCKED_US  1000u   /* pulse width for the open position  (~0 deg)  */
-#define SERVO_LOCKED_US    2000u   /* pulse width for the locked position (~90 deg) */
+#define SERVO_LOCKED_US    2200u   /* pulse width for the locked position (~90 deg on our SG90) */
 #define SERVO_HOLD_MS      700u    /* stop pulsing after the move so the servo doesn't buzz */
 
 /* Analog extras on ADC1. They are OFF by default because an unconnected analog pin
  * floats and would report random values (and could raise a false gas alarm).
  * Wire the sensor first, then set the flag to 1 and re-flash.                          */
-#define FEATURE_LIGHT      0   /* LDR + 10k divider -> PE2 (AIN1): LIGHT:0..100 */
-#define LIGHT_INVERT       0   /* 1 if your divider reads LOWER in brighter light */
-#define FEATURE_GAS        0   /* MQ-2 module AO -> 10k/20k divider -> PE1 (AIN2): GAS:0..100 */
-#define GAS_ALARM_ON_PCT   40  /* GASALARM:1 at or above this */
-#define GAS_ALARM_OFF_PCT  30  /* GASALARM:0 below this (hysteresis) */
+#define FEATURE_LIGHT      1   /* LDR + 10k divider -> PE2 (AIN1): LIGHT:0..100 */
+#define LIGHT_INVERT       1   /* 1 if your divider reads LOWER in brighter light */
+#define FEATURE_GAS        1   /* MQ-2 module AO -> 10k/20k divider -> PE1 (AIN2): GAS:0..100 */
+#define GAS_ALARM_ON_PCT   70  /* GASALARM:1 at or above this. A new MQ-2 reads 30-45 % in clean air */
+#define GAS_ALARM_OFF_PCT  60  /* GASALARM:0 below this (hysteresis)   for its first day or two.    */
 #define GAS_WARMUP_MS      60000u  /* the MQ-2 heater needs about a minute before readings mean anything */
 
 #endif
